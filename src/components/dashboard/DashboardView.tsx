@@ -57,7 +57,8 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
 
   const approvalRate = totalLogs > 0 ? Math.round((approvedLogs / totalLogs) * 100) : 0;
   const pendingRate = totalLogs > 0 ? Math.round((pendingLogs / totalLogs) * 100) : 0;
-  const revisionRate = totalLogs > 0 ? 100 - approvalRate - pendingRate : 0;
+  const revisionRate = totalLogs > 0 ? Math.max(0, 100 - approvalRate - pendingRate) : 0;
+  const remainingRate = totalLogs > 0 ? Math.max(0, 100 - approvalRate) : 0;
 
   // รายการหมวดหมู่ทั้งหมดที่มีในระบบ
   const allCategories = useMemo(() => {
@@ -592,15 +593,15 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
 
             <div className="flex items-baseline gap-2 mb-1">
               <span className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-                {totalLogs > 0 ? totalLogs : 12}
+                {totalLogs}
               </span>
               <span className="inline-flex items-center text-xs font-bold text-[#6FD098] bg-[#0E3E35] px-2 py-0.5 rounded-full border border-[#2BA185]/40 hover:scale-105 transition-transform duration-150 cursor-default">
                 <TrendingUp className="w-3 h-3 mr-0.5" />
-                +15%
+                {totalLogs > 0 ? `ผ่าน ${approvalRate}%` : '0%'}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-white/80 mb-3">
-              รายการบันทึกการฝึกงานในระบบ
+              {isTrainee ? 'รายการบันทึกการฝึกงานของคุณ' : 'รายการบันทึกการฝึกงานในระบบ'}
             </p>
 
             {/* Segmented Dual Bar with smooth width transition */}
@@ -608,15 +609,15 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
               <div className="w-full h-7 flex rounded-lg overflow-hidden p-0.5 bg-[#145C4E] border border-[#125447]">
                 <div
                   className="h-full rounded-md bg-[#6FD098] flex items-center justify-center text-xs font-black text-[#0E3E35] px-1.5 shadow-xs transition-all duration-700 ease-out"
-                  style={{ width: `${Math.max(approvalRate, 20)}%` }}
+                  style={{ width: `${totalLogs > 0 ? Math.max(approvalRate, 20) : 50}%` }}
                 >
                   {approvalRate}%
                 </div>
                 <div
                   className="h-full rounded-md bg-white flex items-center justify-center text-xs font-black text-[#19705F] px-1.5 ml-1 transition-all duration-700 ease-out"
-                  style={{ width: `${100 - Math.max(approvalRate, 20)}%` }}
+                  style={{ width: `${totalLogs > 0 ? 100 - Math.max(approvalRate, 20) : 50}%` }}
                 >
-                  {100 - approvalRate}%
+                  {remainingRate}%
                 </div>
               </div>
 
@@ -686,7 +687,7 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
                 อนุมัติสำเร็จแล้ว (Approved)
               </span>
               <span className="text-xs font-bold text-[#19705F] bg-[#E2F4EB] px-2 py-0.5 rounded-full border border-[#C2EAD6] hover:scale-105 transition-transform duration-150 cursor-default">
-                +100%
+                {approvalRate}%
               </span>
             </div>
 
