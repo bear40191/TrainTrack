@@ -11,6 +11,9 @@ import { isSupabaseConfigured } from '@/services/db';
 import { verifyPassword } from '@/lib/password';
 import { checkLoginRateLimit } from '@/lib/rate-limit';
 import { attachSessionCookie, getClientIp } from '@/lib/session';
+import { sendLoginAlertEmail } from '@/services/emailService';
+import { ROLE_LABELS } from '@/lib/constants';
+import type { Role } from '@/lib/types';
 
 export async function POST(request: NextRequest) {
   try {
@@ -85,6 +88,28 @@ export async function POST(request: NextRequest) {
       email: profile.email,
       role: profile.role,
     });
+
+    // แจ้งเตือนเจ้าของบัญชีทางอีเมล (ระบุบทบาท/ตำแหน่ง เวลา และ IP)
+    // เมลล้มเหลวต้องไม่ทำให้การเข้าสู่ระบบล้มเหลว — log ไว้เท่านั้น
+    try {
+      const alert = await sendLoginAlertEmail({
+        email: profile.email,
+        fullName: profile.full_name,
+        roleLabel: ROLE_LABELS[profile.role as Role] || String(profile.role),
+        position: profile.position ?? null,
+        ipAddress: clientIp,
+        timeLabel: new Date().toLocaleString('th-TH', {
+          timeZone: 'Asia/Bangkok',
+          dateStyle: 'long',
+          timeStyle: 'short',
+        }),
+      });
+      if (!alert.success) {
+        console.warn('[TrainTrack Auth] Login alert email failed:', alert.error || 'Unknown error');
+      }
+    } catch (alertError) {
+      console.warn('[TrainTrack Auth] Login alert email error:', alertError);
+    }
 
     return response;
   } catch (error) {
