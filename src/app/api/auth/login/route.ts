@@ -62,8 +62,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const expectedPassword = profile.password_hash || '123456';
-    if (!password || !verifyPassword(password, expectedPassword)) {
+    const expectedPassword = profile.password_hash || null;
+    if (!password || !expectedPassword || !verifyPassword(password, expectedPassword)) {
       return NextResponse.json(
         { success: false, message: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง' },
         { status: 401 }

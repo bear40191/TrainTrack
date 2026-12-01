@@ -340,6 +340,9 @@ const saveSessionToStorage = (email: string) => {
 
 let inflightSync: Promise<void> | null = null;
 
+// บัญชีทดลอง: เก็บเฉพาะ PBKDF2 hash ของรหัสผ่านเริ่มต้น (ห้ามเก็บ plain text)
+const DEMO_DEFAULT_PASSWORD_HASH = hashPassword('123456');
+
 export const useAppStore = create<AppState>((set, get) => ({
   isAuthenticated: false,
   isDbConnected: false,
@@ -416,12 +419,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     return inflightSync;
   },
   userPasswords: {
-    'kittisak.trainee@traintrack.app': '123456',
-    'somchai.frontend@traintrack.app': '123456',
-    'vipada.backend@traintrack.app': '123456',
-    'arnon.devops@traintrack.app': '123456',
-    'veera.lead@traintrack.app': '123456',
-    'admin@traintrack.app': '123456',
+    'kittisak.trainee@traintrack.app': DEMO_DEFAULT_PASSWORD_HASH,
+    'somchai.frontend@traintrack.app': DEMO_DEFAULT_PASSWORD_HASH,
+    'vipada.backend@traintrack.app': DEMO_DEFAULT_PASSWORD_HASH,
+    'arnon.devops@traintrack.app': DEMO_DEFAULT_PASSWORD_HASH,
+    'veera.lead@traintrack.app': DEMO_DEFAULT_PASSWORD_HASH,
+    'admin@traintrack.app': DEMO_DEFAULT_PASSWORD_HASH,
   },
 
   updateUserPassword: (email: string, hashedOrPlain: string) => {
@@ -506,57 +509,22 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   login: (email: string, password?: string) => {
     const trimmed = email.trim().toLowerCase();
-    const allUsers = getAllUsers(get());
-    const found = allUsers.find(
-      (u) => u.email.toLowerCase() === trimmed
+    // ต้องมีทั้งอีเมลและรหัสผ่าน: ไม่มีรหัสผ่านดีฟอลต์ และไม่เดา role จากคำในอีเมล
+    if (!trimmed || !password) return false;
+
+    const found = getAllUsers(get()).find(
+      (u) => u.email.trim().toLowerCase() === trimmed
     );
-    if (found) {
-      const expectedPassword = found.password_hash || get().userPasswords[trimmed] || '123456';
-      if (password && !verifyPassword(password, expectedPassword)) {
-        return false;
-      }
-      set({ currentUser: found, isAuthenticated: true });
-      saveSessionToStorage(found.email);
-      return true;
+    if (!found) return false;
+
+    const expectedPassword = found.password_hash || get().userPasswords[trimmed];
+    if (!expectedPassword || !verifyPassword(password, expectedPassword)) {
+      return false;
     }
-    // Match by keywords if typed loosely
-    if (trimmed.includes('trainee') || trimmed.includes('นักศึกษา')) {
-      const firstTrainee = get().trainees[0] || MOCK_USERS.trainee;
-      set({ currentUser: firstTrainee, isAuthenticated: true });
-      saveSessionToStorage(firstTrainee.email);
-      return true;
-    }
-    if (trimmed.includes('somchai') || trimmed.includes('frontend')) {
-      const mentor = get().mentors[0] || MOCK_MENTORS[0];
-      set({ currentUser: mentor, isAuthenticated: true });
-      saveSessionToStorage(mentor.email);
-      return true;
-    }
-    if (trimmed.includes('vipada') || trimmed.includes('backend')) {
-      const mentor = get().mentors[1] || MOCK_MENTORS[1];
-      set({ currentUser: mentor, isAuthenticated: true });
-      saveSessionToStorage(mentor.email);
-      return true;
-    }
-    if (trimmed.includes('arnon') || trimmed.includes('devops')) {
-      const mentor = get().mentors[2] || MOCK_MENTORS[2];
-      set({ currentUser: mentor, isAuthenticated: true });
-      saveSessionToStorage(mentor.email);
-      return true;
-    }
-    if (trimmed.includes('lead') || trimmed.includes('หัวหน้า')) {
-      const lead = get().leads[0] || MOCK_USERS.lead;
-      set({ currentUser: lead, isAuthenticated: true });
-      saveSessionToStorage(lead.email);
-      return true;
-    }
-    if (trimmed.includes('admin') || trimmed.includes('ผู้ดูแล')) {
-      const admin = get().admins[0] || MOCK_USERS.admin;
-      set({ currentUser: admin, isAuthenticated: true });
-      saveSessionToStorage(admin.email);
-      return true;
-    }
-    return false;
+
+    set({ currentUser: found, isAuthenticated: true });
+    saveSessionToStorage(found.email);
+    return true;
   },
 
   logout: () => {

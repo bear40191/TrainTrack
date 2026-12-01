@@ -86,6 +86,6 @@ export function verifyPassword(password: string, storedHashOrPlain: string): boo
     return crypto.timingSafeEqual(bufA, bufB);
   }
 
-  // Fallback สำหรับ legacy plain text (เช่น '123456' ของบัญชี mock เดิม)
-  return password === storedHashOrPlain;
+  // ไม่รองรับ plain text เดิมแล้ว: ค่าที่ไม่ใช่รูปแบบ salt:hash ถือว่าใช้ไม่ได้ (fail closed)
+  return false;
 }
