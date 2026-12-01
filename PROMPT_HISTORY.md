@@ -1,6 +1,6 @@
 # บันทึกประวัติคำสั่งของผู้ใช้ทั้งหมด (User Prompt History)
 
-> วันที่รวบรวม: 30/11/2569 | รวมคำสั่งทั้งหมด: 102 รายการ
+> วันที่รวบรวม: 1/12/2569 | รวมคำสั่งทั้งหมด: 105 รายการ
 
 ---
 
@@ -749,6 +749,24 @@ https://github.com/vercel-labs/agent-skills.git ติดตั้ง
 
 ```text
 แก้ให้เลขตรงตามงานจริงแต่ละ account
+```
+
+### 103. [1/12/2569 13:50:31]
+
+```text
+4.3.1–4.3.5: ออกแบบและเชื่อมต่อ Supabase PostgreSQL ครบ 9 ตาราง (teams, profiles, categories, work_logs, attachments, comments, approval_actions, notifications, password_reset_tokens) รองรับ CRUD ครบถ้วน จัดการ error fallback และแยกคอลัมน์ปลอดภัย (SAFE_PROFILE_COLUMNS) → ☑ ทำแล้วทั้งหมด อธิบายส่วนนี้เพิ่มให้หน่อย
+```
+
+### 104. [1/12/2569 14:01:41]
+
+```text
+ขอแบบสั้นๆให้ตอบในตาราได้
+```
+
+### 105. [1/12/2569 14:06:58]
+
+```text
+ทำให้ ีroleนักศึกษา สามารถ export ได้
 ```
 
 

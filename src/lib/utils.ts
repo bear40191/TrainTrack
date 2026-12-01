@@ -2,7 +2,8 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { format, parseISO } from 'date-fns';
 import { th } from 'date-fns/locale';
-import { WorkLogStatus } from './types';
+import { WorkLog, WorkLogStatus } from './types';
+import { sanitizeCsvCell } from './security';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -74,4 +75,35 @@ export function getStatusBadgeStyle(status: WorkLogStatus): {
         dotColor: 'bg-emerald-500',
       };
   }
+}
+
+/**
+ * ส่งออกรายการบันทึกงานเป็นไฟล์ CSV (ป้องกัน CSV / Formula Injection และรองรับภาษาไทยใน Excel ด้วย UTF-8 BOM)
+ */
+export function exportWorkLogsToCsv(logs: WorkLog[], filenamePrefix = 'traintrack_export'): void {
+  const csvContent = [
+    ['ID', 'Date', 'Trainee', 'Mentor', 'Title', 'Hours', 'Status', 'Category'].map(sanitizeCsvCell),
+    ...logs.map((l) => [
+      sanitizeCsvCell(l.id),
+      sanitizeCsvCell(l.work_date),
+      sanitizeCsvCell(l.trainee?.full_name || 'Trainee'),
+      sanitizeCsvCell(l.assigned_mentor?.full_name || 'Mentor'),
+      sanitizeCsvCell(l.title),
+      sanitizeCsvCell(l.hours_spent),
+      sanitizeCsvCell(l.status),
+      sanitizeCsvCell(l.category),
+    ]),
+  ]
+    .map((e) => e.join(','))
+    .join('\r\n');
+
+  const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.setAttribute('href', url);
+  link.setAttribute('download', `${filenamePrefix}_${new Date().toISOString().split('T')[0]}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }

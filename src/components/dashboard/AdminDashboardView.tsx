@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { useAppStore } from '@/store/appStore';
 import { WorkLog } from '@/lib/types';
 import { TabKey } from '@/components/layout/TabBar';
-import { sanitizeCsvCell } from '@/lib/security';
+import { exportWorkLogsToCsv } from '@/lib/utils';
 import {
   ShieldCheck,
   UserCheck,
@@ -55,30 +55,7 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
 
   // Export CSV Handler (Secured against CSV / Formula Injection CWE-1236)
   const handleExportCSV = () => {
-    const csvContent = [
-      ['ID', 'Date', 'Trainee', 'Mentor', 'Title', 'Hours', 'Status', 'Category'].map(sanitizeCsvCell),
-      ...workLogs.map((l) => [
-        sanitizeCsvCell(l.id),
-        sanitizeCsvCell(l.work_date),
-        sanitizeCsvCell(l.trainee?.full_name || 'Trainee'),
-        sanitizeCsvCell(l.assigned_mentor?.full_name || 'Mentor'),
-        sanitizeCsvCell(l.title),
-        sanitizeCsvCell(l.hours_spent),
-        sanitizeCsvCell(l.status),
-        sanitizeCsvCell(l.category),
-      ]),
-    ]
-      .map((e) => e.join(','))
-      .join('\r\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `traintrack_admin_export_${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportWorkLogsToCsv(workLogs, 'traintrack_admin_export');
   };
 
   return (

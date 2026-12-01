@@ -5,6 +5,8 @@ import { useAppStore } from '@/store/appStore';
 import { WorkLog, WorkLogStatus } from '@/lib/types';
 import { WorkLogCard } from '@/components/work-log/WorkLogCard';
 import { STATUS_LABELS } from '@/lib/constants';
+import { exportWorkLogsToCsv } from '@/lib/utils';
+import { Download } from 'lucide-react';
 
 interface Props {
   onSelectLog: (log: WorkLog) => void;
@@ -42,31 +44,44 @@ export const MyLogsView: React.FC<Props> = ({ onSelectLog }) => {
 
   return (
     <div className="space-y-5 pb-24">
-      {/* Filter Tabs แนวนอน */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar">
-        {filterTabs.map((tab) => {
-          const isActive = filter === tab.key;
-          const count = tab.key === 'all' 
-            ? myLogs.length 
-            : myLogs.filter((l) => l.status === tab.key).length;
+      {/* Filter Tabs แนวนอน + ปุ่ม Export CSV สำหรับนักศึกษา */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
+          {filterTabs.map((tab) => {
+            const isActive = filter === tab.key;
+            const count = tab.key === 'all' 
+              ? myLogs.length 
+              : myLogs.filter((l) => l.status === tab.key).length;
 
-          return (
-            <button
-              key={tab.key}
-              onClick={() => setFilter(tab.key)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
-                isActive
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200 shadow-card'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
-                {count}
-              </span>
-            </button>
-          );
-        })}
+            return (
+              <button
+                key={tab.key}
+                onClick={() => setFilter(tab.key)}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+                  isActive
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200 shadow-card'
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => exportWorkLogsToCsv(filteredLogs, 'traintrack_my_logs')}
+          disabled={filteredLogs.length === 0}
+          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#19705F] hover:bg-[#145C4E] disabled:bg-slate-300 text-white shadow-xs transition shrink-0 cursor-pointer disabled:cursor-not-allowed"
+          title="ส่งออกบันทึกงานของคุณเป็นไฟล์ CSV"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>Export CSV ({filteredLogs.length})</span>
+        </button>
       </div>
 
       {/* รายการงาน */}
