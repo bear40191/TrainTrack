@@ -2,8 +2,9 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { format, parseISO } from 'date-fns';
 import { th } from 'date-fns/locale';
-import { WorkLog, WorkLogStatus } from './types';
-import { sanitizeCsvCell } from './security';
+import { Profile, WorkLog, WorkLogStatus } from './types';
+import { sanitizeCsvCell, sanitizeHtml } from './security';
+import { STATUS_LABELS } from './constants';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -106,4 +107,70 @@ export function exportWorkLogsToCsv(logs: WorkLog[], filenamePrefix = 'traintrac
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+/** สร้าง HTML รายงานสรุปผลฝึกงานขนาด A4 สำหรับพิมพ์/บันทึกเป็น PDF */
+export function buildWorkLogsReportHtml(logs: WorkLog[], owner?: Pick<Profile, 'full_name' | 'email' | 'position'>): string {
+  const approvedCount = logs.filter((l) => l.status === 'approved').length;
+  const pendingCount = logs.filter((l) => l.status === 'pending_mentor' || l.status === 'pending_lead').length;
+  const printedAt = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+  const rows = logs.map((l, i) => `
+    <tr>
+      <td style="text-align:center">${i + 1}</td>
+      <td>${sanitizeHtml(formatToDMY(l.work_date))}</td>
+      <td><strong>${sanitizeHtml(l.title)}</strong><div style="color:#475569;font-size:11px;margin-top:2px">${sanitizeHtml(l.description)}</div></td>
+      <td>${sanitizeHtml(l.category)}</td>
+      <td>${sanitizeHtml(l.assigned_mentor?.full_name || '-')}</td>
+      <td style="text-align:center">${sanitizeHtml(STATUS_LABELS[l.status] || l.status)}</td>
+    </tr>`).join('');
+
+  return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>รายงานสรุปผลการฝึกงาน TrainTrack</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: 'Sarabun','Leelawadee UI',sans-serif; color:#0f172a; font-size:12px; margin:0; }
+  h1 { font-size:18px; margin:0 0 4px; color:#19705F; }
+  .meta { display:flex; justify-content:space-between; border-bottom:2px solid #19705F; padding-bottom:8px; margin-bottom:12px; font-size:12px; }
+  .stats { display:flex; gap:12px; margin-bottom:12px; }
+  .stat { flex:1; border:1px solid #cbd5e1; border-radius:6px; padding:6px 10px; text-align:center; }
+  table { width:100%; border-collapse:collapse; font-size:11.5px; }
+  th, td { border:1px solid #cbd5e1; padding:6px; vertical-align:top; }
+  th { background:#e2f4eb; color:#0e3e35; }
+  .signs { display:flex; justify-content:space-between; margin-top:28px; page-break-inside:avoid; text-align:center; }
+  .sign { width:30%; }
+  .line { border-bottom:1px solid #334155; height:36px; margin-bottom:6px; }
+</style></head><body>
+  <h1>รายงานสรุปผลการปฏิบัติงานฝึกงาน (TrainTrack)</h1>
+  <div class="meta">
+    <div><strong>ผู้บันทึก:</strong> ${sanitizeHtml(owner?.full_name || 'รายงานภาพรวมระบบ')} ${owner?.position ? `(${sanitizeHtml(owner.position)})` : ''}</div>
+    <div><strong>วันที่ออกรายงาน:</strong> ${sanitizeHtml(printedAt)}</div>
+  </div>
+  <div class="stats">
+    <div class="stat">บันทึกทั้งหมด<br><strong>${logs.length} รายการ</strong></div>
+    <div class="stat">อนุมัติแล้ว<br><strong>${approvedCount} รายการ</strong></div>
+    <div class="stat">รอตรวจสอบ<br><strong>${pendingCount} รายการ</strong></div>
+  </div>
+  <table><thead><tr>
+    <th style="width:32px">#</th><th style="width:78px">วันที่</th><th>หัวข้อและรายละเอียดงาน</th>
+    <th style="width:110px">หมวดหมู่</th><th style="width:110px">พี่เลี้ยง</th><th style="width:88px">สถานะ</th>
+  </tr></thead><tbody>${rows || '<tr><td colspan="6" style="text-align:center">ไม่มีรายการบันทึกงาน</td></tr>'}</tbody></table>
+  <div class="signs">
+    <div class="sign"><div class="line"></div>นักศึกษาฝึกงาน<br>(${sanitizeHtml(owner?.full_name || '................................')})</div>
+    <div class="sign"><div class="line"></div>พี่เลี้ยงผู้ดูแล<br>(........................................)</div>
+    <div class="sign"><div class="line"></div>หัวหน้าพี่เลี้ยง / ผู้ควบคุม<br>(........................................)</div>
+  </div>
+</body></html>`;
+}
+
+/** เปิดหน้าต่างพิมพ์ A4 เพื่อบันทึกเป็น PDF ทันที (รองรับภาษาไทย 100% โดยไม่เพิ่ม dependency) */
+export function exportWorkLogsToPdf(logs: WorkLog[], owner?: Pick<Profile, 'full_name' | 'email' | 'position'>): void {
+  const win = window.open('', '_blank', 'width=900,height=700');
+  if (!win) {
+    alert('กรุณาอนุญาตป๊อปอัป (Pop-up) เพื่อออกรายงาน PDF');
+    return;
+  }
+  win.document.open();
+  win.document.write(buildWorkLogsReportHtml(logs, owner));
+  win.document.close();
+  win.focus();
+  setTimeout(() => win.print(), 250);
 }

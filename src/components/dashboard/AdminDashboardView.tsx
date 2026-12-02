@@ -4,7 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { useAppStore } from '@/store/appStore';
 import { WorkLog } from '@/lib/types';
 import { TabKey } from '@/components/layout/TabBar';
-import { exportWorkLogsToCsv } from '@/lib/utils';
+import { exportWorkLogsToCsv, exportWorkLogsToPdf } from '@/lib/utils';
 import {
   ShieldCheck,
   UserCheck,
@@ -94,6 +94,14 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
             >
               <span>จัดการนักศึกษา & พี่เลี้ยง</span>
               <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => exportWorkLogsToPdf(workLogs)}
+              className="px-2.5 py-2 rounded-xl bg-[#EFEFEF] hover:bg-slate-200 text-slate-700 font-bold text-xs transition border border-slate-200 inline-flex items-center gap-1"
+              title="ออกรายงานสรุป PDF"
+            >
+              <FileText className="w-4 h-4 text-[#19705F]" />
+              <span>PDF</span>
             </button>
             <button
               onClick={handleExportCSV}

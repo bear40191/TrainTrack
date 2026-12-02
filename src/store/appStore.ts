@@ -6,6 +6,7 @@ import { getSessionExpiryMs } from '@/lib/session-window';
 import {
   notifyMentorPendingReview,
 } from '@/services/emailNotification';
+import { sendWebPushToUser } from '@/services/pushNotification';
 import {
   fetchWorkLogsFromDb,
   fetchProfilesFromDb,
@@ -30,6 +31,7 @@ import {
 const persistNotifications = (notifs: AppNotification[]) => {
   notifs.forEach((n) => {
     void dbCreateNotification(n);
+    sendWebPushToUser(n.user_id, n.title, n.body);
   });
 };
 

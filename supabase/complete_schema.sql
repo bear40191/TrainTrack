@@ -144,6 +144,16 @@ CREATE TABLE password_reset_tokens (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
+-- 4.10 Web Push Subscriptions
+CREATE TABLE push_subscriptions (
+  id TEXT PRIMARY KEY DEFAULT gen_random_uuid()::text,
+  user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL UNIQUE,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
 -- 5. INDEXES
 CREATE INDEX idx_work_logs_trainee ON work_logs(trainee_id, status);
 CREATE INDEX idx_work_logs_status ON work_logs(status);
@@ -163,6 +173,7 @@ ALTER TABLE comments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE approval_actions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE password_reset_tokens ENABLE ROW LEVEL SECURITY;
+ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
 
 -- Permissive policies for web application operation (Anon & Authenticated)
 CREATE POLICY "Public read/write teams" ON teams FOR ALL USING (true) WITH CHECK (true);
@@ -174,6 +185,7 @@ CREATE POLICY "Public read/write comments" ON comments FOR ALL USING (true) WITH
 CREATE POLICY "Public read/write approval_actions" ON approval_actions FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public read/write notifications" ON notifications FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public read/write password_reset_tokens" ON password_reset_tokens FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Public read/write push_subscriptions" ON push_subscriptions FOR ALL USING (true) WITH CHECK (true);
 
 -- 7. STORAGE BUCKET FOR WORK LOG ATTACHMENTS
 INSERT INTO storage.buckets (id, name, public)

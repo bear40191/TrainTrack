@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useAppStore } from '@/store/appStore';
-import { X, CheckCircle, Bell, ArrowRight } from 'lucide-react';
+import { X, CheckCircle, Bell, BellRing, ArrowRight } from 'lucide-react';
 import { formatDateTime } from '@/lib/utils';
+import { subscribeWebPush } from '@/services/pushNotification';
 
 interface Props {
   onClose: () => void;
@@ -12,6 +13,15 @@ interface Props {
 
 export const NotificationModal: React.FC<Props> = ({ onClose, onSelectLog }) => {
   const { notifications, markNotificationAsRead } = useAppStore();
+  const [pushStatus, setPushStatus] = useState<string | null>(null);
+  const [isSubscribing, setIsSubscribing] = useState(false);
+
+  const handleEnablePush = async () => {
+    setIsSubscribing(true);
+    const res = await subscribeWebPush();
+    setPushStatus(res.message);
+    setIsSubscribing(false);
+  };
 
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
@@ -29,6 +39,24 @@ export const NotificationModal: React.FC<Props> = ({ onClose, onSelectLog }) => 
           >
             <X className="w-4 h-4" />
           </button>
+        </div>
+
+        <div className="px-4 pt-3 pb-1 flex flex-col gap-1.5 border-b border-slate-100 bg-emerald-50/40">
+          <div className="flex items-center justify-between gap-2 pb-2">
+            <span className="text-xs font-semibold text-slate-700">แจ้งเตือนเด้งขึ้นหน้าจอมือถือ</span>
+            <button
+              type="button"
+              onClick={handleEnablePush}
+              disabled={isSubscribing}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#19705F] hover:bg-[#145C4E] disabled:bg-slate-300 text-white text-xs font-bold transition cursor-pointer"
+            >
+              <BellRing className="w-3.5 h-3.5" />
+              <span>{isSubscribing ? 'กำลังเปิด...' : 'เปิดแจ้งเตือน'}</span>
+            </button>
+          </div>
+          {pushStatus && (
+            <p className="text-[11px] font-medium text-emerald-800 pb-2">{pushStatus}</p>
+          )}
         </div>
 
         <div className="p-4 overflow-y-auto space-y-2.5">

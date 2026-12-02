@@ -5,8 +5,8 @@ import { useAppStore } from '@/store/appStore';
 import { WorkLog, WorkLogStatus } from '@/lib/types';
 import { WorkLogCard } from '@/components/work-log/WorkLogCard';
 import { STATUS_LABELS } from '@/lib/constants';
-import { exportWorkLogsToCsv } from '@/lib/utils';
-import { Download } from 'lucide-react';
+import { exportWorkLogsToCsv, exportWorkLogsToPdf } from '@/lib/utils';
+import { Download, FileText } from 'lucide-react';
 
 interface Props {
   onSelectLog: (log: WorkLog) => void;
@@ -72,16 +72,28 @@ export const MyLogsView: React.FC<Props> = ({ onSelectLog }) => {
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => exportWorkLogsToCsv(filteredLogs, 'traintrack_my_logs')}
-          disabled={filteredLogs.length === 0}
-          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#19705F] hover:bg-[#145C4E] disabled:bg-slate-300 text-white shadow-xs transition shrink-0 cursor-pointer disabled:cursor-not-allowed"
-          title="ส่งออกบันทึกงานของคุณเป็นไฟล์ CSV"
-        >
-          <Download className="w-3.5 h-3.5" />
-          <span>Export CSV ({filteredLogs.length})</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => exportWorkLogsToPdf(filteredLogs, currentUser)}
+            disabled={filteredLogs.length === 0}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-emerald-50 disabled:bg-slate-100 text-[#19705F] disabled:text-slate-400 border border-[#19705F]/30 shadow-xs transition cursor-pointer disabled:cursor-not-allowed"
+            title="ออกรายงานสรุปผลฝึกงานเป็น PDF"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Export PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => exportWorkLogsToCsv(filteredLogs, 'traintrack_my_logs')}
+            disabled={filteredLogs.length === 0}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#19705F] hover:bg-[#145C4E] disabled:bg-slate-300 text-white shadow-xs transition cursor-pointer disabled:cursor-not-allowed"
+            title="ส่งออกบันทึกงานของคุณเป็นไฟล์ CSV"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>CSV ({filteredLogs.length})</span>
+          </button>
+        </div>
       </div>
 
       {/* รายการงาน */}
