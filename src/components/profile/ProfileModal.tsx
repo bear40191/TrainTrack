@@ -187,12 +187,12 @@ export const ProfileModal: React.FC<Props> = ({ onClose, onLogout }) => {
 
               <div className="flex items-center gap-2.5 text-slate-700">
                 <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
-                  <Users className="w-3.5 h-3.5" />
+                  <Briefcase className="w-3.5 h-3.5" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] text-slate-400 font-medium">สังกัดทีม</p>
+                  <p className="text-[10px] text-slate-400 font-medium">ตำแหน่ง / แผนก</p>
                   <p className="font-semibold text-slate-800 truncate">
-                    {currentUser.team_id || 'Mobile Development Team'}
+                    {currentUser.position || ROLE_LABELS[currentUser.role]}
                   </p>
                 </div>
               </div>
