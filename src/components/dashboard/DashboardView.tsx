@@ -42,14 +42,16 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
 
   const isTrainee = currentUser.role === 'trainee';
   const isMentor = currentUser.role === 'mentor';
+  const isAdmin = currentUser.role === 'admin';
+  const isPersonalView = isTrainee || isAdmin;
 
-  // ข้อมูลสถิติ
+  // ข้อมูลสถิติ (สำหรับนักศึกษาและแอดมินในส่วนบน แสดงเฉพาะงานของบัญชีตนเอง)
   const myTraineeLogs = workLogs.filter((l) => l.trainee_id === currentUser.id);
-  const totalLogs = isTrainee ? myTraineeLogs.length : workLogs.length;
-  const approvedLogs = isTrainee
+  const totalLogs = isPersonalView ? myTraineeLogs.length : workLogs.length;
+  const approvedLogs = isPersonalView
     ? myTraineeLogs.filter((l) => l.status === 'approved').length
     : workLogs.filter((l) => l.status === 'approved').length;
-  const pendingLogs = isTrainee
+  const pendingLogs = isPersonalView
     ? myTraineeLogs.filter((l) => l.status === 'pending_mentor' || l.status === 'pending_lead').length
     : isMentor
     ? workLogs.filter((l) => l.status === 'pending_mentor').length
@@ -83,7 +85,7 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
   // ประมวลผล Filter ของตารางรายการงานล่าสุด (เรียงจากบนลงล่าง: รายการล่าสุดอยู่บนสุด)
   // นักศึกษาฝึกงานจะดูได้เฉพาะงานของตนเองเท่านั้น (myTraineeLogs)
   const filteredLogs = useMemo(() => {
-    const baseList = isTrainee ? myTraineeLogs : workLogs;
+    const baseList = isPersonalView ? myTraineeLogs : workLogs;
     const list = baseList.filter((log) => {
       // 1. ค้นหาจากชื่อ หรือรายละเอียด หรือชื่อพี่เลี้ยง
       if (searchQuery.trim()) {
@@ -123,7 +125,7 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
       if (dateB !== dateA) return dateB - dateA;
       return new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime();
     });
-  }, [isTrainee, myTraineeLogs, workLogs, searchQuery, statusFilter, categoryFilter, dateFilter]);
+  }, [isPersonalView, myTraineeLogs, workLogs, searchQuery, statusFilter, categoryFilter, dateFilter]);
 
   // ตรวจสอบว่ามีการเปิดใช้ตัวกรองอยู่หรือไม่
   const isAnyFilterActive =
@@ -141,14 +143,14 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
 
   // กิจกรรมล่าสุดของนักศึกษา เรียงจากบนลงล่าง (ล่าสุดอยู่บนสุดเสมอ)
   const recentTraineeActivities = useMemo(() => {
-    const list = isTrainee ? myTraineeLogs : workLogs;
+    const list = isPersonalView ? myTraineeLogs : workLogs;
     return [...list].sort((a, b) => {
       const dateA = new Date(a.work_date || a.created_at).getTime();
       const dateB = new Date(b.work_date || b.created_at).getTime();
       if (dateB !== dateA) return dateB - dateA;
       return new Date(b.updated_at || b.created_at).getTime() - new Date(a.updated_at || a.created_at).getTime();
     });
-  }, [isTrainee, myTraineeLogs, workLogs]);
+  }, [isPersonalView, myTraineeLogs, workLogs]);
 
   // ถ้าเป็นพี่เลี้ยง (mentor) หรือหัวหน้า (lead) ให้แสดงแดชบอร์ดแบบง่ายๆ มีไม่กี่หัวข้อ พร้อมอนิเมชั่น
   if (currentUser.role === 'mentor' || currentUser.role === 'lead') {
@@ -160,18 +162,8 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
     );
   }
 
-  // ถ้าเป็นผู้ดูแลระบบ (admin) ให้แสดงแดชบอร์ดภาพรวมระบบ
-  if (currentUser.role === 'admin') {
-    return (
-      <AdminDashboardView
-        onSelectLog={onSelectLog}
-        onNavigateTab={onNavigateTab}
-      />
-    );
-  }
-
   return (
-    <div className="lg:h-full flex flex-col justify-between font-sans">
+    <div className={`${isAdmin ? 'space-y-6 pb-8' : 'lg:h-full flex flex-col justify-between'} font-sans`}>
       {/* Bento Grid Layout - Fit to screen on desktop, scrollable on mobile */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch lg:h-full">
         
@@ -322,7 +314,7 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
               {/* Footer */}
               <div className="mt-auto pt-2 text-right">
                 <button
-                  onClick={() => onNavigateTab && onNavigateTab(isTrainee ? 'my-logs' : 'reviews')}
+                  onClick={() => onNavigateTab && onNavigateTab(isPersonalView ? 'my-logs' : 'reviews')}
                   className="text-xs font-bold text-emerald-600 hover:text-emerald-700 inline-flex items-center gap-1 group/btn transition-colors"
                 >
                   <span>ดูกิจกรรมทั้งหมด</span>
@@ -612,7 +604,7 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
               </span>
             </div>
             <p className="text-xs sm:text-sm text-white/80 mb-3">
-              {isTrainee ? 'รายการบันทึกการฝึกงานของคุณ' : 'รายการบันทึกการฝึกงานในระบบ'}
+              {isPersonalView ? 'รายการบันทึกการฝึกงานของคุณ' : 'รายการบันทึกการฝึกงานในระบบ'}
             </p>
 
             {/* Segmented Dual Bar with smooth width transition */}
@@ -738,7 +730,7 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
 
           {/* Card D: Action Button with Hover Lift & Rotating Icon */}
           <div className="animate-fade-in-right [animation-delay:340ms]">
-            {isTrainee ? (
+            {isPersonalView ? (
               <button
                 onClick={onOpenCreate}
                 className="w-full py-3 px-4 rounded-xl bg-[#19705F] hover:bg-[#145C4E] active:bg-[#0E3E35] text-white font-bold text-sm shadow-md shadow-[#19705F]/20 hover:shadow-lg hover:shadow-[#19705F]/30 hover:-translate-y-0.5 active:translate-y-0 active:scale-98 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer group"
@@ -760,6 +752,16 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
         </div>
 
       </div>
+
+      {/* ส่วนภาพรวมผู้ดูแลระบบ (แสดงด้านล่างถัดจากแดชบอร์ดส่วนตัวของ Admin) */}
+      {isAdmin && (
+        <div className="pt-4 border-t border-slate-300/60">
+          <AdminDashboardView
+            onSelectLog={onSelectLog}
+            onNavigateTab={onNavigateTab}
+          />
+        </div>
+      )}
     </div>
   );
 };

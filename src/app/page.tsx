@@ -163,14 +163,16 @@ export default function HomePage() {
         {/* Dynamic Tab Views */}
         <main
           className={`flex-1 w-full min-h-0 ${
-            activeTab === 'dashboard'
+            activeTab === 'dashboard' && !isAdmin
               ? 'overflow-y-auto lg:overflow-hidden lg:flex lg:flex-col'
               : 'overflow-y-auto'
           }`}
         >
           <div
             className={`w-full max-w-7xl mx-auto px-3 sm:px-5 pt-1 min-h-0 ${
-              activeTab === 'dashboard' ? 'lg:flex-1 lg:flex lg:flex-col pb-24 lg:pb-2' : 'pb-24'
+              activeTab === 'dashboard' && !isAdmin
+                ? 'lg:flex-1 lg:flex lg:flex-col pb-24 lg:pb-2'
+                : 'pb-24'
             }`}
           >
             {activeTab === 'dashboard' && (
