@@ -27,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th">
-      <body className="font-sans antialiased bg-[#EFEFEF] text-slate-800 min-h-screen selection:bg-[#6FD098]/30 selection:text-[#0E3E35]">
+      <body className="font-sans antialiased bg-[#DFE7E4] text-slate-800 min-h-screen selection:bg-[#6FD098]/30 selection:text-[#0E3E35]">
         {children}
       </body>
     </html>
