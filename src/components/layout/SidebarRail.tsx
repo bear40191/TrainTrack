@@ -100,8 +100,8 @@ export const SidebarRail: React.FC<Props> = ({
             <NavTooltip en="OVERVIEW" th="ภาพรวม" />
           </button>
 
-          {/* Create Log (Trainee only) */}
-          {isTrainee && (
+          {/* Create Log (Trainee & Admin) */}
+          {(isTrainee || isAdmin) && (
             <button
               onClick={() => onTabChange('create')}
               className={`relative group w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
@@ -116,8 +116,8 @@ export const SidebarRail: React.FC<Props> = ({
             </button>
           )}
 
-          {/* My Logs (Trainee only) */}
-          {isTrainee && (
+          {/* My Logs (Trainee & Admin) */}
+          {(isTrainee || isAdmin) && (
             <button
               onClick={() => onTabChange('my-logs')}
               className={`relative group w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
@@ -152,27 +152,25 @@ export const SidebarRail: React.FC<Props> = ({
               <NavTooltip en="REVIEWS" th="ตรวจงาน" badge={pendingReviewCount} />
             </button>
           )}
-
-          {/* Admin */}
-          {isAdmin && (
-            <button
-              onClick={() => onTabChange('admin')}
-              className={`relative group w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
-                activeTab === 'admin'
-                  ? 'bg-[#6FD098] text-[#0E3E35] shadow-md shadow-[#6FD098]/30 font-bold scale-105'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
-              }`}
-              aria-label="Admin Console"
-            >
-              <Shield className="w-4 h-4" />
-              <NavTooltip en="ADMIN" th="ดูแลระบบ" />
-            </button>
-          )}
         </nav>
       </div>
 
-      {/* Bottom Actions: Profile & Logout */}
+      {/* Bottom Actions: Admin (above Profile), Profile & Logout */}
       <div className="flex flex-col items-center gap-2.5">
+        {isAdmin && (
+          <button
+            onClick={() => onTabChange('admin')}
+            className={`relative group w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+              activeTab === 'admin'
+                ? 'bg-[#6FD098] text-[#0E3E35] shadow-md shadow-[#6FD098]/30 font-bold scale-105'
+                : 'text-white/70 hover:text-white hover:bg-white/10'
+            }`}
+            aria-label="Admin Console"
+          >
+            <Shield className="w-4 h-4" />
+            <NavTooltip en="ADMIN" th="ดูแลระบบ" />
+          </button>
+        )}
         <button
           onClick={onOpenProfile}
           className="relative group w-9 h-9 rounded-xl flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition"

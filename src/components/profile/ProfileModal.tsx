@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useAppStore } from '@/store/appStore';
 import { ROLE_LABELS } from '@/lib/constants';
 import { validatePasswordPolicy } from '@/lib/password';
+import { sendWebPushToUser } from '@/services/pushNotification';
 import {
   X,
   Mail,
@@ -21,7 +22,8 @@ import {
   KeyRound,
   Eye,
   EyeOff,
-  Check
+  Check,
+  MessageSquareWarning
 } from 'lucide-react';
 
 interface Props {
@@ -38,6 +40,46 @@ export const ProfileModal: React.FC<Props> = ({ onClose, onLogout }) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [pwdFeedback, setPwdFeedback] = useState<{ success: boolean; message: string } | null>(null);
+
+  // State สำหรับติดต่อผู้ดูแลระบบ (ขอเปลี่ยนอีเมล / รายงานบัค)
+  const [showSupportForm, setShowSupportForm] = useState(false);
+  const [supportType, setSupportType] = useState<'email_change' | 'bug_report' | 'other'>('email_change');
+  const [requestedEmail, setRequestedEmail] = useState('');
+  const [supportMessage, setSupportMessage] = useState('');
+  const [supportSending, setSupportSending] = useState(false);
+  const [supportFeedback, setSupportFeedback] = useState<{ success: boolean; message: string } | null>(null);
+
+  const handleSupportSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSupportFeedback(null);
+    setSupportSending(true);
+    try {
+      const res = await fetch('/api/support/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: supportType,
+          newEmail: supportType === 'email_change' ? requestedEmail : undefined,
+          message: supportMessage,
+        }),
+      });
+      const data = await res.json();
+      setSupportFeedback({ success: Boolean(data.success), message: data.message || 'ส่งข้อมูลไม่สำเร็จ' });
+      if (data.success) {
+        if (Array.isArray(data.adminIds)) {
+          data.adminIds.forEach((id: string) =>
+            sendWebPushToUser(id, `คำร้องใหม่จาก ${currentUser.full_name}`, supportMessage)
+          );
+        }
+        setRequestedEmail('');
+        setSupportMessage('');
+      }
+    } catch {
+      setSupportFeedback({ success: false, message: 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้' });
+    } finally {
+      setSupportSending(false);
+    }
+  };
 
   // คำนวณสถิติสำหรับผู้ใช้ปัจจุบัน (ไม่มีชั่วโมงรวมแล้ว ตามที่ผู้ใช้แจ้ง)
   const traineeLogs = workLogs.filter((l) => l.trainee_id === currentUser.id);
@@ -377,6 +419,98 @@ export const ProfileModal: React.FC<Props> = ({ onClose, onLogout }) => {
                   className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs transition"
                 >
                   บันทึกรหัสผ่านใหม่
+                </button>
+              </form>
+            )}
+          </div>
+
+          {/* ติดต่อผู้ดูแลระบบ (ขอเปลี่ยนอีเมล / รายงานบัค) พร้อมบันทึก Log */}
+          <div className="bg-[#EFEFEF] border border-slate-200/80 rounded-2xl p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <MessageSquareWarning className="w-4 h-4 text-[#19705F]" />
+                <span className="text-xs font-bold text-slate-800">ติดต่อผู้ดูแล / แจ้งปัญหา</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowSupportForm(!showSupportForm);
+                  setSupportFeedback(null);
+                }}
+                className="text-xs font-bold text-[#19705F] hover:text-[#145C4E] bg-white border border-slate-200 hover:border-emerald-300 px-3 py-1.5 rounded-xl transition shadow-xs"
+              >
+                {showSupportForm ? 'ยกเลิก' : 'ส่งคำร้อง'}
+              </button>
+            </div>
+
+            {showSupportForm && (
+              <form onSubmit={handleSupportSubmit} className="mt-3.5 pt-3.5 border-t border-slate-200/80 space-y-3">
+                {supportFeedback && (
+                  <div
+                    className={`p-2.5 rounded-xl text-xs flex items-center gap-2 ${
+                      supportFeedback.success
+                        ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                        : 'bg-rose-50 border border-rose-200 text-rose-700'
+                    }`}
+                  >
+                    {supportFeedback.success ? (
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                    )}
+                    <span>{supportFeedback.message}</span>
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">หัวข้อที่ต้องการติดต่อ</label>
+                  <select
+                    value={supportType}
+                    onChange={(e) => setSupportType(e.target.value as 'email_change' | 'bug_report' | 'other')}
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-800"
+                  >
+                    <option value="email_change">ขอเปลี่ยนอีเมล (ข้อมูลงานเดิมยังอยู่ครบ)</option>
+                    <option value="bug_report">รายงานบัค / ปัญหาการใช้งาน</option>
+                    <option value="other">เรื่องอื่นๆ</option>
+                  </select>
+                </div>
+
+                {supportType === 'email_change' && (
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 mb-1">อีเมลใหม่ที่ต้องการใช้</label>
+                    <input
+                      type="email"
+                      value={requestedEmail}
+                      onChange={(e) => setRequestedEmail(e.target.value)}
+                      placeholder="new-email@example.com"
+                      required
+                      className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-800"
+                    />
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">รายละเอียด</label>
+                  <textarea
+                    value={supportMessage}
+                    onChange={(e) => setSupportMessage(e.target.value)}
+                    rows={3}
+                    required
+                    placeholder={
+                      supportType === 'email_change'
+                        ? 'ระบุเหตุผลในการขอเปลี่ยนอีเมล...'
+                        : 'อธิบายปัญหาหรือบัคที่พบ...'
+                    }
+                    className="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-emerald-500 text-slate-800"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={supportSending}
+                  className="w-full py-2 px-3 bg-[#19705F] hover:bg-[#145C4E] disabled:bg-slate-300 text-white font-bold text-xs rounded-xl shadow-xs transition"
+                >
+                  {supportSending ? 'กำลังส่ง...' : 'ส่งคำร้องถึงผู้ดูแลระบบ'}
                 </button>
               </form>
             )}

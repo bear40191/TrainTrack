@@ -106,7 +106,7 @@ export default function HomePage() {
       trainee: ['dashboard', 'create', 'my-logs'],
       mentor: ['dashboard', 'reviews'],
       lead: ['dashboard', 'reviews'],
-      admin: ['dashboard', 'admin'],
+      admin: ['dashboard', 'create', 'my-logs', 'admin'],
     };
 
     const permitted = allowedTabs[currentUser.role] || ['dashboard'];
@@ -181,15 +181,15 @@ export default function HomePage() {
               />
             )}
 
-            {/* บันทึกงานใหม่ (เฉพาะนักศึกษา) */}
-            {activeTab === 'create' && isTrainee && (
+            {/* บันทึกงานใหม่ (นักศึกษา และ Admin) */}
+            {activeTab === 'create' && (isTrainee || isAdmin) && (
               <div className="pb-20 max-w-3xl mx-auto">
                 <WorkLogForm onSuccess={() => setActiveTab('my-logs')} />
               </div>
             )}
 
-            {/* งานของฉัน (เฉพาะนักศึกษา) */}
-            {activeTab === 'my-logs' && isTrainee && (
+            {/* งานของฉัน (นักศึกษา และ Admin) */}
+            {activeTab === 'my-logs' && (isTrainee || isAdmin) && (
               <MyLogsView onSelectLog={(log) => setSelectedLog(log)} />
             )}
 

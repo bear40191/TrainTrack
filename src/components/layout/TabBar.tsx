@@ -39,8 +39,8 @@ export const TabBar: React.FC<Props> = ({ activeTab, onTabChange }) => {
           <span className="text-xs font-semibold">ภาพรวม</span>
         </button>
 
-        {/* บันทึกงานใหม่ (เฉพาะนักศึกษา) */}
-        {currentUser.role === 'trainee' && (
+        {/* บันทึกงานใหม่ (นักศึกษา และ Admin) */}
+        {(currentUser.role === 'trainee' || currentUser.role === 'admin') && (
           <button
             onClick={() => onTabChange('create')}
             className={`flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition-all duration-200 ${activeTab === 'create'
@@ -53,8 +53,8 @@ export const TabBar: React.FC<Props> = ({ activeTab, onTabChange }) => {
           </button>
         )}
 
-        {/* งานของฉัน (เฉพาะนักศึกษา) */}
-        {currentUser.role === 'trainee' && (
+        {/* งานของฉัน (นักศึกษา และ Admin) */}
+        {(currentUser.role === 'trainee' || currentUser.role === 'admin') && (
           <button
             onClick={() => onTabChange('my-logs')}
             className={`flex-1 flex flex-col items-center justify-center py-2 px-3 rounded-2xl transition-all duration-200 ${activeTab === 'my-logs'
