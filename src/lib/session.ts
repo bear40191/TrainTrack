@@ -5,9 +5,13 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { Role } from '@/lib/types';
+import { getSessionExpirySeconds, msUntilNextMidnight } from '@/lib/session-window';
 
 export const SESSION_COOKIE_NAME = 'traintrack_session';
-const SESSION_TTL_SECONDS = 72 * 60 * 60; // 72 ชั่วโมง
+/** อายุของ session = จนถึงเที่ยงคืนตรงถัดไปตามเวลาไทย (ไม่เกิน 24 ชั่วโมง) */
+function sessionMaxAgeSeconds(): number {
+  return Math.max(1, Math.ceil(msUntilNextMidnight() / 1000));
+}
 
 export interface SessionPayload {
   id: string;
@@ -31,7 +35,7 @@ function getSessionSecret(): string {
 export function signSessionToken(payload: Omit<SessionPayload, 'exp'>): string {
   const fullPayload: SessionPayload = {
     ...payload,
-    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+    exp: getSessionExpirySeconds(),
   };
   const encoded = Buffer.from(JSON.stringify(fullPayload), 'utf8').toString('base64url');
   const sig = crypto.createHmac('sha256', getSessionSecret()).update(encoded).digest('hex');
@@ -82,7 +86,7 @@ export function attachSessionCookie(response: NextResponse, payload: Omit<Sessio
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: SESSION_TTL_SECONDS,
+    maxAge: sessionMaxAgeSeconds(),
   });
 }
 
