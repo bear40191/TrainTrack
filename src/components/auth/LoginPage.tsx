@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { startAuthentication } from '@simplewebauthn/browser';
 import { useAppStore } from '@/store/appStore';
 import { TrainTrackLogo } from '@/components/common/TrainTrackLogo';
 import {
@@ -11,18 +12,20 @@ import {
   AlertCircle,
   ArrowRight,
   KeyRound,
+  Fingerprint,
   X,
   Check
 } from 'lucide-react';
 
 export const LoginPage: React.FC<{ onLoginSuccess?: () => void }> = ({ onLoginSuccess }) => {
-  const { loginWithServer } = useAppStore();
+  const { loginWithServer, completeServerLogin } = useAppStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isPasskeyLoading, setIsPasskeyLoading] = useState(false);
 
   // State สำหรับ Modal ลืมรหัสผ่าน (ขอรับลิงก์รีเซ็ตทางอีเมลตาม Spec 2026-11-20)
   const [isForgotModalOpen, setIsForgotModalOpen] = useState(false);
@@ -49,6 +52,41 @@ export const LoginPage: React.FC<{ onLoginSuccess?: () => void }> = ({ onLoginSu
       if (onLoginSuccess) onLoginSuccess();
     } else {
       setErrorMsg('อีเมลหรือรหัสผ่านไม่ถูกต้อง (หากลืมรหัสผ่าน สามารถคลิก "ลืมรหัสผ่าน?" ด้านล่างเพื่อตั้งรหัสใหม่ได้)');
+    }
+  };
+
+  const handlePasskeyLogin = async () => {
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setIsPasskeyLoading(true);
+    try {
+      const optRes = await fetch('/api/auth/passkey/login');
+      const optData = await optRes.json();
+      if (!optData.success || !optData.options) {
+        setErrorMsg('ไม่สามารถเริ่มการยืนยัน Passkey ได้');
+        return;
+      }
+
+      const authResponse = await startAuthentication({ optionsJSON: optData.options });
+      const verifyRes = await fetch('/api/auth/passkey/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ response: authResponse }),
+      });
+      const verifyData = await verifyRes.json();
+      if (verifyData.success && verifyData.profile) {
+        completeServerLogin(verifyData.profile);
+        if (onLoginSuccess) onLoginSuccess();
+      } else {
+        setErrorMsg(verifyData.message || 'ยืนยัน Passkey ไม่สำเร็จ');
+      }
+    } catch (err) {
+      const name = (err as { name?: string })?.name;
+      if (name !== 'NotAllowedError') {
+        setErrorMsg('อุปกรณ์นี้ยังไม่รองรับ Passkey หรือยังไม่ได้ลงทะเบียนในหน้าโปรไฟล์');
+      }
+    } finally {
+      setIsPasskeyLoading(false);
     }
   };
 
@@ -265,6 +303,22 @@ export const LoginPage: React.FC<{ onLoginSuccess?: () => void }> = ({ onLoginSu
               <>
                 <span>Login</span>
                 <ArrowRight className="w-4 h-4" />
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handlePasskeyLogin}
+            disabled={isPasskeyLoading || isLoading}
+            className="w-full py-2.5 px-4 bg-white hover:bg-emerald-50 text-[#19705F] font-bold rounded-xl border border-[#19705F]/30 shadow-xs transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60 cursor-pointer"
+          >
+            {isPasskeyLoading ? (
+              <div className="w-4 h-4 border-2 border-[#19705F]/30 border-t-[#19705F] rounded-full animate-spin" />
+            ) : (
+              <>
+                <Fingerprint className="w-4 h-4" />
+                <span>เข้าสู่ระบบด้วย Passkey / สแกนนิ้ว</span>
               </>
             )}
           </button>

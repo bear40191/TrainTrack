@@ -154,6 +154,17 @@ CREATE TABLE push_subscriptions (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
+-- 4.11 WebAuthn Passkeys (Google Password Manager / Touch ID / Face ID / Windows Hello)
+CREATE TABLE user_passkeys (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  public_key TEXT NOT NULL,
+  counter BIGINT NOT NULL DEFAULT 0,
+  transports TEXT[],
+  device_name TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+
 -- 5. INDEXES
 CREATE INDEX idx_work_logs_trainee ON work_logs(trainee_id, status);
 CREATE INDEX idx_work_logs_status ON work_logs(status);
@@ -174,6 +185,7 @@ ALTER TABLE approval_actions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
 ALTER TABLE password_reset_tokens ENABLE ROW LEVEL SECURITY;
 ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_passkeys ENABLE ROW LEVEL SECURITY;
 
 -- Permissive policies for web application operation (Anon & Authenticated)
 CREATE POLICY "Public read/write teams" ON teams FOR ALL USING (true) WITH CHECK (true);
@@ -186,6 +198,7 @@ CREATE POLICY "Public read/write approval_actions" ON approval_actions FOR ALL U
 CREATE POLICY "Public read/write notifications" ON notifications FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public read/write password_reset_tokens" ON password_reset_tokens FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Public read/write push_subscriptions" ON push_subscriptions FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Public read/write user_passkeys" ON user_passkeys FOR ALL USING (true) WITH CHECK (true);
 
 -- 7. STORAGE BUCKET FOR WORK LOG ATTACHMENTS
 INSERT INTO storage.buckets (id, name, public)

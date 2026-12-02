@@ -279,6 +279,7 @@ interface AppState {
   userPasswords: Record<string, string>;
   login: (email: string, password?: string) => boolean;
   loginWithServer: (email: string, password: string) => Promise<boolean>;
+  completeServerLogin: (profile: Profile) => void;
   logout: () => void;
   restoreSession: () => void;
   changePassword: (email: string, newPassword: string) => { success: boolean; message: string };
@@ -503,6 +504,12 @@ export const useAppStore = create<AppState>((set, get) => ({
       success: true,
       message: 'เปลี่ยนรหัสผ่านสำเร็จแล้ว! สามารถเข้าสู่ระบบด้วยรหัสผ่านใหม่ได้ทันที',
     };
+  },
+
+  completeServerLogin: (profile: Profile) => {
+    set({ currentUser: profile, isAuthenticated: true, isDbConnected: true });
+    saveSessionToStorage(profile.email);
+    void get().syncFromSupabase();
   },
 
   loginWithServer: async (email: string, password: string) => {

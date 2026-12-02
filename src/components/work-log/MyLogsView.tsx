@@ -49,19 +49,18 @@ export const MyLogsView: React.FC<Props> = ({ onSelectLog }) => {
         <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 no-scrollbar">
           {filterTabs.map((tab) => {
             const isActive = filter === tab.key;
-            const count = tab.key === 'all' 
-              ? myLogs.length 
+            const count = tab.key === 'all'
+              ? myLogs.length
               : myLogs.filter((l) => l.status === tab.key).length;
 
             return (
               <button
                 key={tab.key}
                 onClick={() => setFilter(tab.key)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
-                  isActive
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200 shadow-card'
-                }`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${isActive
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200 shadow-card'
+                  }`}
               >
                 <span>{tab.label}</span>
                 <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-bold ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'}`}>

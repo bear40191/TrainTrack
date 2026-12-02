@@ -71,11 +71,10 @@ export const NotificationModal: React.FC<Props> = ({ onClose, onSelectLog }) => 
                     onClose();
                   }
                 }}
-                className={`p-4 rounded-2xl border transition cursor-pointer ${
-                  n.is_read
-                    ? 'bg-slate-50 border-slate-200 text-slate-500'
-                    : 'bg-emerald-50/40 border-emerald-200 text-slate-800 shadow-sm'
-                }`}
+                className={`p-4 rounded-2xl border transition cursor-pointer ${n.is_read
+                  ? 'bg-slate-50 border-slate-200 text-slate-500'
+                  : 'bg-emerald-50/40 border-emerald-200 text-slate-800 shadow-sm'
+                  }`}
               >
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <h4 className="text-xs font-bold text-emerald-800 flex items-center gap-2">

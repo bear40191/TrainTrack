@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { startRegistration } from '@simplewebauthn/browser';
 import { useAppStore } from '@/store/appStore';
 import { ROLE_LABELS } from '@/lib/constants';
 import { validatePasswordPolicy } from '@/lib/password';
@@ -20,6 +21,7 @@ import {
   AlertCircle,
   Sparkles,
   KeyRound,
+  Fingerprint,
   Eye,
   EyeOff,
   Check,
@@ -40,6 +42,42 @@ export const ProfileModal: React.FC<Props> = ({ onClose, onLogout }) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
   const [pwdFeedback, setPwdFeedback] = useState<{ success: boolean; message: string } | null>(null);
+
+  // State สำหรับลงทะเบียน Passkey (Google Passkey / สแกนนิ้ว / Face ID)
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
+  const [passkeyFeedback, setPasskeyFeedback] = useState<{ success: boolean; message: string } | null>(null);
+
+  const handleRegisterPasskey = async () => {
+    setPasskeyFeedback(null);
+    setPasskeyLoading(true);
+    try {
+      const optRes = await fetch('/api/auth/passkey/register');
+      const optData = await optRes.json();
+      if (!optData.success || !optData.options) {
+        setPasskeyFeedback({ success: false, message: optData.message || 'ไม่สามารถสร้างคำขอ Passkey ได้' });
+        return;
+      }
+
+      const regResponse = await startRegistration({ optionsJSON: optData.options });
+      const verifyRes = await fetch('/api/auth/passkey/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ response: regResponse, deviceName: navigator.platform || 'Passkey Device' }),
+      });
+      const verifyData = await verifyRes.json();
+      setPasskeyFeedback({
+        success: Boolean(verifyData.success),
+        message: verifyData.message || 'บันทึก Passkey ไม่สำเร็จ',
+      });
+    } catch (err) {
+      const name = (err as { name?: string })?.name;
+      if (name !== 'NotAllowedError') {
+        setPasskeyFeedback({ success: false, message: 'อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับ Passkey' });
+      }
+    } finally {
+      setPasskeyLoading(false);
+    }
+  };
 
   // State สำหรับติดต่อผู้ดูแลระบบ (ขอเปลี่ยนอีเมล / รายงานบัค)
   const [showSupportForm, setShowSupportForm] = useState(false);
@@ -339,24 +377,52 @@ export const ProfileModal: React.FC<Props> = ({ onClose, onLogout }) => {
             )}
           </div>
 
-          {/* ระบบเปลี่ยนรหัสผ่านสำหรับผู้ใช้ปัจจุบัน */}
-          <div className="bg-[#EFEFEF] border border-slate-200/80 rounded-2xl p-4">
-            <div className="flex items-center justify-between">
+          {/* ระบบเปลี่ยนรหัสผ่านและ Passkey สำหรับผู้ใช้ปัจจุบัน */}
+          <div className="bg-[#EFEFEF] border border-slate-200/80 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-emerald-600" />
                 <span className="text-xs font-bold text-slate-800">ความปลอดภัยของบัญชี</span>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowPasswordForm(!showPasswordForm);
-                  setPwdFeedback(null);
-                }}
-                className="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-white border border-slate-200 hover:border-emerald-300 px-3 py-1.5 rounded-xl transition shadow-xs"
-              >
-                {showPasswordForm ? 'ยกเลิก' : 'เปลี่ยนรหัสผ่าน'}
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleRegisterPasskey}
+                  disabled={passkeyLoading}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#19705F] hover:bg-[#145C4E] disabled:bg-slate-300 px-3 py-1.5 rounded-xl transition shadow-xs cursor-pointer"
+                >
+                  <Fingerprint className="w-3.5 h-3.5" />
+                  <span>{passkeyLoading ? 'กำลังบันทึก...' : 'เพิ่ม Passkey'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPasswordForm(!showPasswordForm);
+                    setPwdFeedback(null);
+                  }}
+                  className="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-white border border-slate-200 hover:border-emerald-300 px-3 py-1.5 rounded-xl transition shadow-xs"
+                >
+                  {showPasswordForm ? 'ยกเลิก' : 'เปลี่ยนรหัสผ่าน'}
+                </button>
+              </div>
             </div>
+
+            {passkeyFeedback && (
+              <div
+                className={`p-2.5 rounded-xl text-xs flex items-center gap-2 ${
+                  passkeyFeedback.success
+                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                    : 'bg-rose-50 border border-rose-200 text-rose-700'
+                }`}
+              >
+                {passkeyFeedback.success ? (
+                  <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                )}
+                <span>{passkeyFeedback.message}</span>
+              </div>
+            )}
 
             {showPasswordForm && (
               <form onSubmit={handlePasswordSubmit} className="mt-3.5 pt-3.5 border-t border-slate-200/80 space-y-3">
