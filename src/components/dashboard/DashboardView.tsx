@@ -171,13 +171,13 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
   }
 
   return (
-    <div className="h-full flex flex-col justify-between font-sans">
-      {/* Bento Grid Layout - Fit to screen without outer page scrolling */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch h-full">
+    <div className="lg:h-full flex flex-col justify-between font-sans">
+      {/* Bento Grid Layout - Fit to screen on desktop, scrollable on mobile */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch lg:h-full">
         
         {/* ======================= LEFT / CENTER MAJOR COLUMN (8 COLS) ======================= */}
         {/* ดันส่วนบน (Donut + Last Activity) ขึ้นมาด้านบน และขยายตารางรายงานล่าสุด (Card 4) ให้เต็มพื้นที่ */}
-        <div className="lg:col-span-8 flex flex-col gap-3 h-full min-h-0">
+        <div className="lg:col-span-8 flex flex-col gap-3 lg:h-full lg:min-h-0">
           
           {/* Top Row: สัดส่วนสถานะงาน (Donut Chart) & กิจกรรมล่าสุด (Last Activity) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 shrink-0">
@@ -589,7 +589,7 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
         </div>
 
         {/* ======================= RIGHT COLUMN CARDS (4 COLS) ======================= */}
-        <div className="lg:col-span-4 flex flex-col justify-between gap-2.5 h-full">
+        <div className="lg:col-span-4 flex flex-col justify-between gap-2.5 lg:h-full">
           
           {/* Card A: Dark Card (Total Logs) - 30% Secondary structure with Staggered Entrance & Sparkle Pulse */}
           <div className="bg-[#19705F] text-white rounded-2xl p-4 sm:p-4.5 shadow-pine border border-[#145C4E] relative overflow-hidden flex flex-col justify-between animate-fade-in-right [animation-delay:100ms] hover:shadow-xl transition-shadow duration-300">

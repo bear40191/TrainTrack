@@ -142,7 +142,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="h-screen overflow-hidden bg-[#EFEFEF] text-slate-800 flex font-sans">
+    <div className="h-[100dvh] overflow-hidden bg-[#EFEFEF] text-slate-800 flex font-sans">
       {/* Left Navigation Rail (Floating dark pill sidebar like in the reference image) */}
       <SidebarRail
         activeTab={activeTab}
@@ -152,7 +152,7 @@ export default function HomePage() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
+      <div className="flex-1 flex flex-col h-[100dvh] overflow-hidden min-w-0">
         {/* Top Header */}
         <Header
           activeTab={activeTab}
@@ -163,12 +163,14 @@ export default function HomePage() {
         {/* Dynamic Tab Views */}
         <main
           className={`flex-1 w-full min-h-0 ${
-            activeTab === 'dashboard' ? 'overflow-hidden flex flex-col' : 'overflow-y-auto'
+            activeTab === 'dashboard'
+              ? 'overflow-y-auto lg:overflow-hidden lg:flex lg:flex-col'
+              : 'overflow-y-auto'
           }`}
         >
           <div
             className={`w-full max-w-7xl mx-auto px-3 sm:px-5 pt-1 min-h-0 ${
-              activeTab === 'dashboard' ? 'flex-1 flex flex-col pb-2' : 'pb-24'
+              activeTab === 'dashboard' ? 'lg:flex-1 lg:flex lg:flex-col pb-24 lg:pb-2' : 'pb-24'
             }`}
           >
             {activeTab === 'dashboard' && (

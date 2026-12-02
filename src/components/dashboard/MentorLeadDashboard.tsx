@@ -109,7 +109,7 @@ export const MentorLeadDashboard: React.FC<Props> = ({ onSelectLog, onNavigateTa
   }, [workLogs]);
 
   return (
-    <div className="h-full flex flex-col justify-between font-sans gap-3">
+    <div className="lg:h-full flex flex-col justify-between font-sans gap-3">
       {/* =========================================================================
           หัวข้อที่ 1: WELCOME HERO & QUICK METRICS BAR (การ์ดต้อนรับและสถิติด่วน)
           ========================================================================= */}

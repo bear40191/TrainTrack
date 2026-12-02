@@ -59,7 +59,7 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
   };
 
   return (
-    <div className="h-full flex flex-col justify-between font-sans gap-3">
+    <div className="lg:h-full flex flex-col justify-between font-sans gap-3">
       {/* =========================================================================
           SECTION 1: HERO BANNER & 4 KEY METRIC CARDS (ภาพรวมผู้ดูแลระบบ)
           ========================================================================= */}
@@ -116,10 +116,10 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
               <span className="text-xs sm:text-sm font-bold text-slate-600">นักศึกษาในระบบ</span>
               <GraduationCap className="w-4 h-4 text-[#19705F] group-hover:scale-110 transition-transform" />
             </div>
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline flex-wrap gap-1.5">
               <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{trainees.length}</span>
               <span className="text-xs font-semibold text-slate-500">คน</span>
-              <span className="ml-auto text-xs font-extrabold text-[#19705F] bg-[#E2F4EB] px-2 py-0.5 rounded border border-[#C2EAD6]">
+              <span className="ml-auto text-[11px] sm:text-xs font-extrabold text-[#19705F] bg-[#E2F4EB] px-2 py-0.5 rounded border border-[#C2EAD6] whitespace-nowrap">
                 ผ่าน {approvalRate}%
               </span>
             </div>
@@ -134,10 +134,10 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
               <span className="text-xs sm:text-sm font-bold text-slate-600">พี่เลี้ยงประจำทีม</span>
               <UserCheck className="w-4 h-4 text-[#2BA185] group-hover:scale-110 transition-transform" />
             </div>
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline flex-wrap gap-1.5">
               <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{mentors.length}</span>
               <span className="text-xs font-semibold text-slate-500">คน</span>
-              <span className="ml-auto text-xs font-bold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">
+              <span className="ml-auto text-[11px] sm:text-xs font-bold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200 whitespace-nowrap">
                 พร้อมดูแล
               </span>
             </div>
@@ -179,10 +179,10 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
               <span className="text-xs sm:text-sm font-bold text-slate-600">อนุมัติเสร็จสมบูรณ์</span>
               <CheckCircle2 className="w-4 h-4 text-[#2BA185]" />
             </div>
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline flex-wrap gap-1.5">
               <span className="text-2xl sm:text-3xl font-black text-[#19705F] tracking-tight">{approvedLogs}</span>
-              <span className="text-xs font-semibold text-slate-500">/{totalLogs} รายการ</span>
-              <span className="ml-auto text-xs font-bold text-[#2BA185] bg-[#E2F4EB] px-2 py-0.5 rounded border border-[#C2EAD6]">
+              <span className="text-xs font-semibold text-slate-500 whitespace-nowrap">/{totalLogs} รายการ</span>
+              <span className="ml-auto text-[11px] sm:text-xs font-bold text-[#2BA185] bg-[#E2F4EB] px-2 py-0.5 rounded border border-[#C2EAD6] whitespace-nowrap">
                 ผ่านเกณฑ์
               </span>
             </div>
@@ -193,10 +193,10 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
       {/* =========================================================================
           SECTION 2: MAIN 2-COLUMN GRID (ซ้าย: คิวงานทั้งระบบ / ขวา: สรุปนักศึกษา + สัดส่วน)
           ========================================================================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch flex-1 min-h-0">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch lg:flex-1 lg:min-h-0">
         
         {/* ======================= LEFT: SYSTEM WORK LOGS (8 COLS) ======================= */}
-        <div className="lg:col-span-8 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between min-h-0 overflow-hidden animate-fade-in-up [animation-delay:120ms] hover:shadow-md transition-shadow duration-300">
+        <div className="lg:col-span-8 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between lg:min-h-0 lg:overflow-hidden animate-fade-in-up [animation-delay:120ms] hover:shadow-md transition-shadow duration-300">
           
           {/* Header of Logs */}
           <div className="flex items-center justify-between pb-3 mb-2.5 border-b border-slate-100 shrink-0 flex-wrap gap-2">
@@ -218,7 +218,7 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
             </div>
 
             {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 text-xs font-bold">
+            <div className="flex items-center flex-wrap gap-1.5 text-xs font-bold">
               <button
                 onClick={() => setStatusFilter('all')}
                 className={`px-3 py-1 rounded-lg transition ${
@@ -266,7 +266,7 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
           </div>
 
           {/* Table / List */}
-          <div className="flex-1 overflow-y-auto pr-0.5 space-y-2 min-h-0">
+          <div className="flex-1 overflow-y-auto pr-0.5 space-y-2 max-h-[360px] lg:max-h-none lg:min-h-0">
             {filteredLogs.length > 0 ? (
               filteredLogs.map((log) => (
                 <div
@@ -328,11 +328,11 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
             )}
           </div>
 
-          <div className="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between text-xs sm:text-sm text-slate-500 font-medium shrink-0">
+          <div className="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2 text-xs sm:text-sm text-slate-500 font-medium shrink-0">
             <span>* คลิกที่รายการงานเพื่อดูรายละเอียดเอกสารและประวัติการอนุมัติ</span>
             <button
               onClick={() => onNavigateTab && onNavigateTab('reviews')}
-              className="text-[#19705F] hover:text-[#145C4E] font-bold inline-flex items-center gap-1 hover:underline"
+              className="text-[#19705F] hover:text-[#145C4E] font-bold inline-flex items-center gap-1 hover:underline whitespace-nowrap shrink-0"
             >
               <span>ไปที่ศูนย์ตรวจงาน</span>
               <ArrowRight className="w-4 h-4" />
@@ -341,10 +341,10 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
         </div>
 
         {/* ======================= RIGHT: TRAINEES ROSTER & STATUS DONUT (4 COLS) ======================= */}
-        <div className="lg:col-span-4 flex flex-col justify-between gap-3 min-h-0">
+        <div className="lg:col-span-4 flex flex-col justify-between gap-3 lg:min-h-0">
           
           {/* Card: นักศึกษาและการมอบหมายพี่เลี้ยง (Trainees Roster) */}
-          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs flex-1 flex flex-col justify-between min-h-0 animate-fade-in-right [animation-delay:160ms] hover:shadow-md transition-shadow duration-300">
+          <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs lg:flex-1 flex flex-col justify-between lg:min-h-0 animate-fade-in-right [animation-delay:160ms] hover:shadow-md transition-shadow duration-300">
             <div className="flex items-center justify-between pb-2.5 mb-2 border-b border-slate-100 shrink-0">
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-[#E2F4EB] text-[#19705F] flex items-center justify-center font-bold">
@@ -363,7 +363,7 @@ export const AdminDashboardView: React.FC<Props> = ({ onSelectLog, onNavigateTab
               </button>
             </div>
 
-            <div className="space-y-2 overflow-y-auto pr-0.5 flex-1 min-h-0">
+            <div className="space-y-2 overflow-y-auto pr-0.5 flex-1 max-h-[300px] lg:max-h-none lg:min-h-0">
               {trainees.map((t) => {
                 const studentLogs = workLogs.filter((l) => l.trainee_id === t.id);
                 const studentApproved = studentLogs.filter((l) => l.status === 'approved').length;
