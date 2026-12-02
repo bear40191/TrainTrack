@@ -1,23 +1,18 @@
 /**
- * ช่วงอายุของ Session: หมดอายุทุกเที่ยงคืนตรงตามเวลาไทย
- * ไทยใช้ UTC+7 คงที่ (ไม่มี daylight saving) จึงคำนวณด้วยเลขจำนวนเต็มได้ตรงเสมอ
+ * ช่วงอายุของ Session: หมดอายุทุกๆ 1 ชั่วโมง (3,600 วินาที) นับจากเวลาที่เข้าสู่ระบบ
  */
 
-export const SESSION_TIMEZONE = 'Asia/Bangkok';
+export const SESSION_DURATION_SECONDS = 60 * 60; // 1 ชั่วโมง
+export const SESSION_DURATION_MS = SESSION_DURATION_SECONDS * 1000;
 
-const BANGKOK_OFFSET_MS = 7 * 60 * 60 * 1000;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** จำนวนมิลลิวินาทีจาก `now` จนถึงเที่ยงคืนตรงถัดไป (เวลาไทย) */
-export function msUntilNextMidnight(now: number = Date.now()): number {
-  const shifted = now + BANGKOK_OFFSET_MS;
-  const nextMidnight = Math.floor(shifted / DAY_MS) * DAY_MS + DAY_MS;
-  return nextMidnight - shifted;
+/** จำนวนมิลลิวินาทีของอายุเซสชัน (1 ชั่วโมง) */
+export function getSessionDurationMs(): number {
+  return SESSION_DURATION_MS;
 }
 
-/** เวลาหมดอายุของ session (epoch ms) = เที่ยงคืนตรงถัดไป (เวลาไทย) */
+/** เวลาหมดอายุของ session (epoch ms) = เวลาปัจจุบัน + 1 ชั่วโมง */
 export function getSessionExpiryMs(now: number = Date.now()): number {
-  return now + msUntilNextMidnight(now);
+  return now + SESSION_DURATION_MS;
 }
 
 /** เวลาหมดอายุของ session (epoch วินาที) สำหรับ `exp` ใน token */

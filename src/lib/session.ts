@@ -5,12 +5,12 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { Role } from '@/lib/types';
-import { getSessionExpirySeconds, msUntilNextMidnight } from '@/lib/session-window';
+import { getSessionExpirySeconds, SESSION_DURATION_SECONDS } from '@/lib/session-window';
 
 export const SESSION_COOKIE_NAME = 'traintrack_session';
-/** อายุของ session = จนถึงเที่ยงคืนตรงถัดไปตามเวลาไทย (ไม่เกิน 24 ชั่วโมง) */
+/** อายุของ session = 1 ชั่วโมง (3,600 วินาที) */
 function sessionMaxAgeSeconds(): number {
-  return Math.max(1, Math.ceil(msUntilNextMidnight() / 1000));
+  return SESSION_DURATION_SECONDS;
 }
 
 export interface SessionPayload {

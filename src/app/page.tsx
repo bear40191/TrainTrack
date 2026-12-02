@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAppStore } from '@/store/appStore';
 import { WorkLog } from '@/lib/types';
+import { supabase } from '@/services/supabase';
+import { isSupabaseConfigured } from '@/services/db';
 import { Header } from '@/components/layout/Header';
 import { TabBar, TabKey } from '@/components/layout/TabBar';
 import { SidebarRail } from '@/components/layout/SidebarRail';
@@ -25,12 +27,71 @@ export default function HomePage() {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isSessionLoaded, setIsSessionLoaded] = useState(false);
 
-  // กู้คืนเซสชันเมื่อเปิดแอปหรือรีเฟรชหน้า (จดจำเซสชัน 72 ชั่วโมง) และดึงข้อมูลจริงจากฐานข้อมูล Supabase
+  // กู้คืนเซสชันเมื่อเปิดแอปหรือรีเฟรชหน้า (หมดอายุทุกๆ 1 ชั่วโมง) และดึงข้อมูลจริงจากฐานข้อมูล Supabase
   useEffect(() => {
     restoreSession();
     setIsSessionLoaded(true);
     void syncFromSupabase();
   }, [restoreSession, syncFromSupabase]);
+
+  // ซิงค์ข้อมูลแบบเรียลไทม์ (Supabase Realtime + Focus Revalidate + Smart Polling ทุก 8 วินาที)
+  // เพื่อให้เมื่อมีการอนุมัติ ลบ หรือแก้ไขงาน หน้าจออัปเดตทันทีโดยไม่ต้องกดรีเฟรช
+  useEffect(() => {
+    if (!isAuthenticated || !isSupabaseConfigured()) return;
+
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const triggerSync = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        void syncFromSupabase();
+      }, 250);
+    };
+
+    const channel = supabase
+      .channel('traintrack-realtime-sync')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'work_logs' }, triggerSync)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, triggerSync)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, triggerSync)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, triggerSync)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'approval_actions' }, triggerSync)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'categories' }, triggerSync)
+      .subscribe();
+
+    // ซิงค์เมื่อกลับมาเปิดแท็บ/หน้าต่าง (รองรับกรณี Realtime publication ยังไม่ได้เปิดใน Supabase)
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void syncFromSupabase();
+      }
+    };
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    // Fallback polling เบาๆ ทุก 8 วินาที เฉพาะตอนที่ผู้ใช้เปิดหน้าจออยู่
+    const pollInterval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void syncFromSupabase();
+      }
+    }, 8000);
+
+    return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      clearInterval(pollInterval);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      void supabase.removeChannel(channel);
+    };
+  }, [isAuthenticated, syncFromSupabase]);
+
+  // อัปเดต selectedLog ใน modal ให้ตรงกับข้อมูลล่าสุด (หรือปิด modal หากงานถูกลบแบบเรียลไทม์)
+  useEffect(() => {
+    if (!selectedLog) return;
+    const latest = workLogs.find((l) => l.id === selectedLog.id);
+    if (!latest) {
+      setSelectedLog(null);
+    } else if (latest !== selectedLog) {
+      setSelectedLog(latest);
+    }
+  }, [workLogs, selectedLog]);
 
   const isTrainee = currentUser?.role === 'trainee';
   const isMentor = currentUser?.role === 'mentor';
