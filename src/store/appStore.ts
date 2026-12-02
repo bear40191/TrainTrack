@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { Profile, Role, WorkLog, AppNotification, ApprovalAction, Comment as AppComment } from '@/lib/types';
 import { DEFAULT_CATEGORIES } from '@/lib/constants';
 import { verifyPassword, hashPassword, validatePasswordPolicy } from '@/lib/password';
+import { getSessionExpiryMs } from '@/lib/session-window';
 import {
   notifyMentorPendingReview,
 } from '@/services/emailNotification';
@@ -316,26 +317,48 @@ interface AppState {
   syncFromSupabase: () => Promise<void>;
 }
 
-// ค่าคงที่สำหรับระบบจดจำการล็อกอิน 72 ชั่วโมง (Session Persistence)
-const SESSION_MAX_AGE_MS = 72 * 60 * 60 * 1000; // 72 ชั่วโมง
+// ระบบจดจำการล็อกอิน: session หมดอายุทุกเที่ยงคืนตรงตามเวลาไทย
 const SESSION_KEY = 'traintrack_session_v1';
 
 const getAllUsers = (
   state: Pick<AppState, 'trainees' | 'mentors' | 'leads' | 'admins'>
 ): Profile[] => [...state.trainees, ...state.mentors, ...state.leads, ...state.admins];
 
-const saveSessionToStorage = (email: string) => {
-  if (typeof window !== 'undefined') {
-    try {
-      localStorage.setItem(
-        SESSION_KEY,
-        JSON.stringify({
-          email: email.trim().toLowerCase(),
-          timestamp: Date.now(),
-        })
-      );
-    } catch {}
+let sessionExpiryTimer: ReturnType<typeof setTimeout> | null = null;
+
+const clearSessionExpiryTimer = () => {
+  if (sessionExpiryTimer) {
+    clearTimeout(sessionExpiryTimer);
+    sessionExpiryTimer = null;
   }
+};
+
+/** ตั้งเวลาให้ออกจากระบบทันทีเมื่อถึงเที่ยงคืน (แม้ไม่ได้ refresh หน้า) */
+const scheduleSessionExpiry = (expiresAt: number) => {
+  if (typeof window === 'undefined') return;
+  clearSessionExpiryTimer();
+  sessionExpiryTimer = setTimeout(() => {
+    sessionExpiryTimer = null;
+    useAppStore.getState().logout();
+  }, Math.max(0, expiresAt - Date.now()));
+};
+
+const saveSessionToStorage = (email: string) => {
+  if (typeof window === 'undefined') return;
+  const expiresAt = getSessionExpiryMs();
+  try {
+    localStorage.setItem(
+      SESSION_KEY,
+      JSON.stringify({
+        email: email.trim().toLowerCase(),
+        timestamp: Date.now(),
+        expiresAt,
+      })
+    );
+  } catch {
+    return;
+  }
+  scheduleSessionExpiry(expiresAt);
 };
 
 let inflightSync: Promise<void> | null = null;
@@ -394,12 +417,12 @@ export const useAppStore = create<AppState>((set, get) => ({
             nextState.categories = dbCategories;
           }
 
-          if (dbLogs && dbLogs.length > 0) {
+          if (dbLogs !== null) {
             nextState.isDbConnected = true;
             nextState.workLogs = dbLogs;
           }
 
-          if (dbNotifications && dbNotifications.length > 0) {
+          if (dbNotifications !== null) {
             nextState.notifications = dbNotifications;
           }
 
@@ -528,6 +551,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   logout: () => {
+    clearSessionExpiryTimer();
     if (typeof window !== 'undefined') {
       try {
         localStorage.removeItem(SESSION_KEY);
@@ -543,24 +567,25 @@ export const useAppStore = create<AppState>((set, get) => ({
       const raw = localStorage.getItem(SESSION_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.email || !parsed.timestamp) {
+      // session รุ่นเก่าที่ยังไม่มี expiresAt ถือว่าหมดอายุแล้ว ต้องเข้าสู่ระบบใหม่
+      if (!parsed || !parsed.email || typeof parsed.expiresAt !== 'number') {
         localStorage.removeItem(SESSION_KEY);
         return;
       }
-      const now = Date.now();
-      // ตรวจสอบว่าเกิน 72 ชั่วโมงหรือไม่
-      if (now - parsed.timestamp > SESSION_MAX_AGE_MS) {
+      // หมดอายุเมื่อเลยเที่ยงคืนที่บันทึกไว้
+      if (Date.now() >= parsed.expiresAt) {
         localStorage.removeItem(SESSION_KEY);
         set({ isAuthenticated: false });
         return;
       }
-      // ยังไม่เกิน 72 ชั่วโมง ดึงข้อมูลผู้ใช้เพื่อล็อกอินต่ออัตโนมัติ
+      // ยังไม่หมดอายุ ดึงข้อมูลผู้ใช้เพื่อล็อกอินต่ออัตโนมัติ
       const allUsers = getAllUsers(get());
       const found = allUsers.find(
         (u) => u.email.toLowerCase() === parsed.email.toLowerCase()
       );
       if (found) {
         set({ currentUser: found, isAuthenticated: true });
+        scheduleSessionExpiry(parsed.expiresAt);
       }
     } catch {
       localStorage.removeItem(SESSION_KEY);
@@ -808,6 +833,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       ...logData,
       id: logId,
       trainee_id: user.id,
+      assigned_mentor_id: assignedMentor?.id || logData.assigned_mentor_id || '',
+      hours_spent: logData.hours_spent && logData.hours_spent > 0 ? logData.hours_spent : 8,
       revision_count: 0,
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),

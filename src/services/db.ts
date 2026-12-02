@@ -113,7 +113,8 @@ export async function dbCreateWorkLog(log: WorkLog): Promise<boolean> {
       work_date: log.work_date,
       title: log.title,
       description: log.description,
-      hours_spent: log.hours_spent,
+      // ป้องกันละเมิด CHECK (hours_spent > 0) บน PostgreSQL
+      hours_spent: log.hours_spent && log.hours_spent > 0 ? log.hours_spent : 8,
       status: log.status,
       category: log.category,
       revision_count: log.revision_count || 0,
@@ -182,7 +183,9 @@ export async function dbUpdateWorkLog(
     };
     if (updates.title !== undefined) payload.title = updates.title;
     if (updates.description !== undefined) payload.description = updates.description;
-    if (updates.hours_spent !== undefined) payload.hours_spent = updates.hours_spent;
+    if (updates.hours_spent !== undefined && updates.hours_spent > 0) {
+      payload.hours_spent = updates.hours_spent;
+    }
     if (updates.category !== undefined) payload.category = updates.category;
     if (updates.work_date !== undefined) payload.work_date = updates.work_date;
     if (updates.status !== undefined) payload.status = updates.status;

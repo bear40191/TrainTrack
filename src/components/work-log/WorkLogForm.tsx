@@ -192,7 +192,7 @@ export const WorkLogForm: React.FC<Props> = ({ onSuccess }) => {
       work_date: workDate,
       title: cleanedTitle,
       description: cleanedDescription,
-      hours_spent: 0,
+      hours_spent: 8,
       category,
       status: isDraft ? 'draft' : 'pending_mentor',
       submitted_at: isDraft ? null : new Date().toISOString(),

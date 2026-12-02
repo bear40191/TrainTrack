@@ -60,6 +60,17 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
   const revisionRate = totalLogs > 0 ? Math.max(0, 100 - approvalRate - pendingRate) : 0;
   const remainingRate = totalLogs > 0 ? Math.max(0, 100 - approvalRate) : 0;
 
+  // ป้ายวันที่จริงสำหรับกราฟ "อนุมัติสำเร็จแล้ว (Approved)" (14 วันก่อน / 7 วันก่อน / วันนี้)
+  const approvedChartDateLabels = useMemo(() => {
+    const today = new Date();
+    const formatShortThai = (offsetDays: number) => {
+      const d = new Date(today);
+      d.setDate(today.getDate() + offsetDays);
+      return d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+    };
+    return [formatShortThai(-14), formatShortThai(-7), formatShortThai(0)];
+  }, []);
+
   // รายการหมวดหมู่ทั้งหมดที่มีในระบบ
   const allCategories = useMemo(() => {
     const set = new Set<string>();
@@ -718,9 +729,9 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
                 <circle cx="200" cy="9" r="3.5" fill="#19705F" stroke="#6FD098" strokeWidth="2" />
               </svg>
               <div className="flex justify-between text-[10px] text-slate-400 font-semibold">
-                <span>1 Jul</span>
-                <span>15 Jul</span>
-                <span>30 Jul</span>
+                <span>{approvedChartDateLabels[0]}</span>
+                <span>{approvedChartDateLabels[1]}</span>
+                <span>{approvedChartDateLabels[2]}</span>
               </div>
             </div>
           </div>
