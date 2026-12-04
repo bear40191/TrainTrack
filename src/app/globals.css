@@ -1,33 +1,52 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: #EFEFEF;
-  --foreground: #0f172a;
+  --background: #F4F5F3;
+  --foreground: #0F172A;
+  --surface: #FFFFFF;
+  --surface-subtle: #F8F9F7;
+  --border-subtle: #E4E7E3;
+  --brand-pine: #19705F;
+  --brand-pine-dark: #145C4E;
+  --brand-mint: #6FD098;
 }
 
 body {
   font-family: 'Noto Sans Thai', 'Sarabun', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--foreground);
   background: var(--background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Professional Clean Scrollbar */
+/* Crisp keyboard focus ring across all interactive elements */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-pine);
+  outline-offset: 2px;
+}
+
+/* Tabular numbers for KPI counters & dates */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Clean Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #EFEFEF;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C2EAD6;
+  background: #CBD5CE;
   border-radius: 9999px;
 }
 
@@ -44,13 +63,34 @@ body {
 }
 
 /* ==========================================================
-   Smooth Animations & Keyframes for Dashboard & UI Elements
+   Unified Surface & Micro-interaction Primitives
+   ========================================================== */
+
+@layer components {
+  .tt-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    transition: box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .tt-card-interactive:hover {
+    border-color: #CBD5CE;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+    transform: translateY(-2px);
+  }
+}
+
+/* ==========================================================
+   Restrained Entrance Animations
    ========================================================== */
 
 @keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
 
   to {
@@ -62,7 +102,7 @@ body {
 @keyframes fadeInRight {
   from {
     opacity: 0;
-    transform: translateX(14px);
+    transform: translateX(10px);
   }
 
   to {
@@ -74,7 +114,7 @@ body {
 @keyframes fadeInScale {
   from {
     opacity: 0;
-    transform: scale(0.95);
+    transform: scale(0.97);
   }
 
   to {
@@ -83,65 +123,25 @@ body {
   }
 }
 
-@keyframes floatSlow {
-
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-@keyframes pulseGlow {
-
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.85;
-    transform: scale(1.05);
-  }
-}
-
-@keyframes pingSlow {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-
-  75%,
-  100% {
-    transform: scale(2);
-    opacity: 0;
-  }
-}
-
 .animate-fade-in-up {
-  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-fade-in-right {
-  animation: fadeInRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-fade-in-scale {
-  animation: fadeInScale 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeInScale 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.animate-float-slow {
-  animation: floatSlow 2.6s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulseGlow 2.2s ease-in-out infinite;
-}
-
-.animate-ping-slow {
-  animation: pingSlow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

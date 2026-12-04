@@ -125,8 +125,8 @@ export const LoginPage: React.FC<{ onLoginSuccess?: () => void }> = ({ onLoginSu
   };
 
   return (
-    <div className="min-h-screen bg-[#EFEFEF] flex flex-col items-center justify-center p-4 sm:p-6 font-sans">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl shadow-slate-300/60 border border-slate-200/80 p-6 sm:p-8 overflow-hidden transition-all">
+    <div className="min-h-screen bg-[#F4F5F3] flex flex-col items-center justify-center p-4 sm:p-6 font-sans">
+      <div className="w-full max-w-md tt-card rounded-3xl shadow-[0_12px_40px_rgba(15,23,42,0.08)] p-6 sm:p-8 overflow-hidden animate-fade-in-up">
         
         {/* Vector Illustration matching 60-30-10 palette */}
         <div className="w-full flex items-center justify-center py-2 mb-2">
@@ -242,92 +242,100 @@ export const LoginPage: React.FC<{ onLoginSuccess?: () => void }> = ({ onLoginSu
         )}
 
         {/* Form Inputs */}
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
+            <label htmlFor="login-email" className="block text-xs font-bold text-slate-700 mb-1.5">
+              อีเมลผู้ใช้งาน
+            </label>
             <div className="relative">
               <input
+                id="login-email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="Email address"
+                placeholder="name@example.com"
                 required
-                className="w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition shadow-sm"
+                className="w-full min-h-[46px] pl-11 pr-4 py-2.5 bg-[#F8F9F7] focus:bg-white border border-[#D8DDD7] hover:border-slate-400 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#19705F]/20 focus:border-[#19705F] transition"
               />
-              <Mail className="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+              <Mail className="w-[18px] h-[18px] text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
             </div>
           </div>
 
           <div>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password"
-                required
-                className="w-full pl-11 pr-11 py-3 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition shadow-sm"
-              />
-              <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-3.5 text-slate-400 hover:text-slate-600 focus:outline-none"
-                title={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
-              >
-                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-              </button>
-            </div>
-
-            {/* ปุ่มลืมรหัสผ่าน (Forgot Password Link) */}
-            <div className="flex items-center justify-between mt-1.5 text-xs">
-              <span className="text-slate-400">จำรหัสผ่านไม่ได้?</span>
+            <div className="flex items-center justify-between mb-1.5">
+              <label htmlFor="login-password" className="block text-xs font-bold text-slate-700">
+                รหัสผ่าน
+              </label>
               <button
                 type="button"
                 onClick={handleOpenForgotPassword}
-                className="font-bold text-[#19705F] hover:text-[#2BA185] hover:underline transition cursor-pointer"
+                className="text-xs font-bold text-[#19705F] hover:text-[#145C4E] hover:underline transition cursor-pointer"
               >
                 ลืมรหัสผ่าน?
+              </button>
+            </div>
+            <div className="relative">
+              <input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="กรอกรหัสผ่านของคุณ"
+                required
+                className="w-full min-h-[46px] pl-11 pr-11 py-2.5 bg-[#F8F9F7] focus:bg-white border border-[#D8DDD7] hover:border-slate-400 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#19705F]/20 focus:border-[#19705F] transition"
+              />
+              <Lock className="w-[18px] h-[18px] text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-2.5 top-2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+                title={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+                aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+              >
+                {showPassword ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
               </button>
             </div>
           </div>
 
           {/* Login Button in 30% Secondary Dark Pine */}
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full py-3 px-4 bg-[#19705F] hover:bg-[#145C4E] active:bg-[#0E3E35] text-white font-bold rounded-xl shadow-md shadow-[#19705F]/25 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
-          >
-            {isLoading ? (
-              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            ) : (
-              <>
-                <span>Login</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-          </button>
+          <div className="pt-1 space-y-2.5">
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full min-h-[46px] py-3 px-4 bg-[#19705F] hover:bg-[#145C4E] active:scale-[0.99] text-white font-bold rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+            >
+              {isLoading ? (
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <>
+                  <span>เข้าสู่ระบบ</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
 
-          <button
-            type="button"
-            onClick={handlePasskeyLogin}
-            disabled={isPasskeyLoading || isLoading}
-            className="w-full py-2.5 px-4 bg-white hover:bg-emerald-50 text-[#19705F] font-bold rounded-xl border border-[#19705F]/30 shadow-xs transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60 cursor-pointer"
-          >
-            {isPasskeyLoading ? (
-              <div className="w-4 h-4 border-2 border-[#19705F]/30 border-t-[#19705F] rounded-full animate-spin" />
-            ) : (
-              <>
-                <Fingerprint className="w-4 h-4" />
-                <span>เข้าสู่ระบบด้วย Passkey / สแกนนิ้ว</span>
-              </>
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={handlePasskeyLogin}
+              disabled={isPasskeyLoading || isLoading}
+              className="w-full min-h-[44px] py-2.5 px-4 bg-white hover:bg-[#F0F9F4] active:scale-[0.99] text-[#145C4E] font-bold rounded-xl border border-[#C6E6D6] hover:border-[#19705F]/50 shadow-sm transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-60 cursor-pointer"
+            >
+              {isPasskeyLoading ? (
+                <div className="w-4 h-4 border-2 border-[#19705F]/30 border-t-[#19705F] rounded-full animate-spin" />
+              ) : (
+                <>
+                  <Fingerprint className="w-4 h-4" />
+                  <span>เข้าสู่ระบบด้วย Passkey / สแกนนิ้ว</span>
+                </>
+              )}
+            </button>
+          </div>
         </form>
 
         {/* Bottom Attribution */}
         <div className="mt-6 pt-4 border-t border-slate-100 text-center">
-          <p className="text-[11px] text-slate-400">
-            TrainTrack Hybrid Internship Management Platform
+          <p className="text-xs text-slate-500">
+            TrainTrack • ระบบบริหารจัดการและติดตามการฝึกงาน
           </p>
         </div>
 

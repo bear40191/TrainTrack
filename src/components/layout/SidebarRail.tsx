@@ -43,7 +43,7 @@ const NavTooltip: React.FC<NavTooltipProps> = ({ en, th, badge }) => (
         </>
       )}
       {badge !== undefined && badge > 0 && (
-        <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-[#19705F] text-white text-[9px] font-black">
+        <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-[#19705F] text-white text-[9px] font-black tabular-nums">
           {badge}
         </span>
       )}
@@ -72,12 +72,12 @@ export const SidebarRail: React.FC<Props> = ({
       : 0;
 
   return (
-    <aside className="hidden lg:flex flex-col items-center justify-between w-14 py-4 my-2.5 ml-3 bg-[#19705F] text-white rounded-[24px] shadow-pine shrink-0 z-40 border border-[#145C4E] h-[calc(100vh-20px)]">
+    <aside className="hidden lg:flex flex-col items-center justify-between w-[60px] py-4 my-2.5 ml-3 bg-[#19705F] text-white rounded-[22px] shadow-[0_12px_30px_rgba(25,112,95,0.22)] shrink-0 z-40 border border-[#145C4E] h-[calc(100vh-20px)]">
       {/* Brand Logo Top - Interlocking TT Logo */}
       <div className="flex flex-col items-center gap-5">
         <button
           onClick={() => onTabChange('dashboard')}
-          className="relative group w-9 h-9 rounded-xl bg-[#0E3E35] border border-[#2BA185]/40 flex items-center justify-center text-white shadow-md shadow-black/20 transition hover:scale-110 active:scale-95"
+          className="relative group w-10 h-10 rounded-xl bg-[#0E3E35] border border-[#2BA185]/40 flex items-center justify-center text-white shadow-sm transition-all hover:bg-[#0B332C] active:scale-95"
           aria-label="TrainTrack Home"
         >
           <TrainTrackLogo variant="icon" size={24} colorMode="white-mint" />
@@ -85,18 +85,18 @@ export const SidebarRail: React.FC<Props> = ({
         </button>
 
         {/* Navigation Items (Accent Mint highlight against Dark Pine) */}
-        <nav className="flex flex-col items-center gap-2.5">
+        <nav className="flex flex-col items-center gap-2">
           {/* Dashboard / Overview */}
           <button
             onClick={() => onTabChange('dashboard')}
-            className={`relative group w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+            className={`relative group w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
               activeTab === 'dashboard'
-                ? 'bg-[#6FD098] text-[#0E3E35] shadow-md shadow-[#6FD098]/30 font-bold scale-105'
-                : 'text-white/70 hover:text-white hover:bg-white/10'
+                ? 'bg-[#6FD098] text-[#0E3E35] shadow-sm font-bold'
+                : 'text-white/75 hover:text-white hover:bg-white/12'
             }`}
             aria-label="Overview"
           >
-            <PanelsTopLeft className="w-4 h-4 stroke-[2.2]" />
+            <PanelsTopLeft className="w-[18px] h-[18px] stroke-[2.2]" />
             <NavTooltip en="OVERVIEW" th="ภาพรวม" />
           </button>
 
@@ -104,14 +104,14 @@ export const SidebarRail: React.FC<Props> = ({
           {(isTrainee || isAdmin) && (
             <button
               onClick={() => onTabChange('create')}
-              className={`relative group w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+              className={`relative group w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
                 activeTab === 'create'
-                  ? 'bg-[#6FD098] text-[#0E3E35] shadow-md shadow-[#6FD098]/30 font-bold scale-105'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#6FD098] text-[#0E3E35] shadow-sm font-bold'
+                  : 'text-white/75 hover:text-white hover:bg-white/12'
               }`}
               aria-label="New Work Log"
             >
-              <PlusCircle className="w-4 h-4" />
+              <PlusCircle className="w-[18px] h-[18px]" />
               <NavTooltip en="NEW LOG" th="บันทึกงานใหม่" />
             </button>
           )}
@@ -120,14 +120,14 @@ export const SidebarRail: React.FC<Props> = ({
           {(isTrainee || isAdmin) && (
             <button
               onClick={() => onTabChange('my-logs')}
-              className={`relative group w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+              className={`relative group w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
                 activeTab === 'my-logs'
-                  ? 'bg-[#6FD098] text-[#0E3E35] shadow-md shadow-[#6FD098]/30 font-bold scale-105'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#6FD098] text-[#0E3E35] shadow-sm font-bold'
+                  : 'text-white/75 hover:text-white hover:bg-white/12'
               }`}
               aria-label="My Work Logs"
             >
-              <ClipboardList className="w-4 h-4" />
+              <ClipboardList className="w-[18px] h-[18px]" />
               <NavTooltip en="MY LOGS" th="งานของฉัน" />
             </button>
           )}
@@ -136,16 +136,16 @@ export const SidebarRail: React.FC<Props> = ({
           {(isMentor || isLead) && (
             <button
               onClick={() => onTabChange('reviews')}
-              className={`relative group w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+              className={`relative group w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
                 activeTab === 'reviews'
-                  ? 'bg-[#6FD098] text-[#0E3E35] shadow-md shadow-[#6FD098]/30 font-bold scale-105'
-                  : 'text-white/70 hover:text-white hover:bg-white/10'
+                  ? 'bg-[#6FD098] text-[#0E3E35] shadow-sm font-bold'
+                  : 'text-white/75 hover:text-white hover:bg-white/12'
               }`}
               aria-label="Reviews"
             >
-              <CheckSquare className="w-4 h-4" />
+              <CheckSquare className="w-[18px] h-[18px]" />
               {pendingReviewCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#6FD098] text-[#0E3E35] text-[9px] font-bold flex items-center justify-center shadow">
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#6FD098] text-[#0E3E35] text-[10px] font-bold flex items-center justify-center border border-[#19705F] tabular-nums">
                   {pendingReviewCount}
                 </span>
               )}
@@ -156,36 +156,36 @@ export const SidebarRail: React.FC<Props> = ({
       </div>
 
       {/* Bottom Actions: Admin (above Profile), Profile & Logout */}
-      <div className="flex flex-col items-center gap-2.5">
+      <div className="flex flex-col items-center gap-2">
         {isAdmin && (
           <button
             onClick={() => onTabChange('admin')}
-            className={`relative group w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+            className={`relative group w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
               activeTab === 'admin'
-                ? 'bg-[#6FD098] text-[#0E3E35] shadow-md shadow-[#6FD098]/30 font-bold scale-105'
-                : 'text-white/70 hover:text-white hover:bg-white/10'
+                ? 'bg-[#6FD098] text-[#0E3E35] shadow-sm font-bold'
+                : 'text-white/75 hover:text-white hover:bg-white/12'
             }`}
             aria-label="Admin Console"
           >
-            <Shield className="w-4 h-4" />
+            <Shield className="w-[18px] h-[18px]" />
             <NavTooltip en="ADMIN" th="ดูแลระบบ" />
           </button>
         )}
         <button
           onClick={onOpenProfile}
-          className="relative group w-9 h-9 rounded-xl flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition"
+          className="relative group w-10 h-10 rounded-xl flex items-center justify-center text-white/75 hover:text-white hover:bg-white/12 active:scale-95 transition-all"
           aria-label="User Profile"
         >
-          <User className="w-4 h-4" />
+          <User className="w-[18px] h-[18px]" />
           <NavTooltip en="PROFILE" th="ข้อมูลส่วนตัว" />
         </button>
 
         <button
           onClick={onLogout}
-          className="relative group w-9 h-9 rounded-xl flex items-center justify-center text-white/70 hover:text-rose-300 hover:bg-rose-900/30 transition"
+          className="relative group w-10 h-10 rounded-xl flex items-center justify-center text-white/75 hover:text-rose-200 hover:bg-rose-950/35 active:scale-95 transition-all"
           aria-label="Logout"
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="w-[18px] h-[18px]" />
           <NavTooltip en="LOGOUT" th="ออกจากระบบ" />
         </button>
       </div>

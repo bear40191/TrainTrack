@@ -57,29 +57,29 @@ function getHeaderContent(tab: TabKey = 'dashboard', role: string) {
     default:
       if (role === 'mentor') {
         return {
-          title: 'Overview',
-          badge: 'Mentor Dashboard',
-          subtitle: 'ภาพรวมงานของนักศึกษาฝึกงานที่รอการตรวจสอบและส่งต่อหัวหน้า',
+          title: 'ภาพรวมพี่เลี้ยง',
+          badge: 'Mentor',
+          subtitle: 'ติดตามบันทึกงานของนักศึกษาที่รอการตรวจสอบและส่งต่อหัวหน้า',
         };
       }
       if (role === 'lead') {
         return {
-          title: 'Overview',
-          badge: 'Lead Dashboard',
-          subtitle: 'ภาพรวมการอนุมัติงานขั้นสุดท้ายและการประเมินนักศึกษาทั้งทีม',
+          title: 'ภาพรวมหัวหน้าทีม',
+          badge: 'Lead',
+          subtitle: 'ศูนย์พิจารณาอนุมัติงานขั้นสุดท้ายและติดตามความคืบหน้านักศึกษาทั้งทีม',
         };
       }
       if (role === 'admin') {
         return {
-          title: 'Overview',
-          badge: 'Admin Dashboard',
-          subtitle: 'ภาพรวมระบบ บัญชีผู้ใช้งาน และรายงานสถิติทั้งหมด',
+          title: 'ภาพรวมระบบ',
+          badge: 'Admin',
+          subtitle: 'ภาพรวมการทำงาน บัญชีผู้ใช้งาน และสถิติทั้งระบบ',
         };
       }
       return {
-        title: 'Overview',
+        title: 'ภาพรวมการฝึกงาน',
         badge: 'TrainTrack',
-        subtitle: 'Detailed information about your internship & work logs',
+        subtitle: 'ติดตามบันทึกการทำงาน สถานะการอนุมัติ และความคืบหน้าของคุณ',
       };
   }
 }
@@ -92,65 +92,66 @@ export const Header: React.FC<HeaderProps> = ({ activeTab = 'dashboard', onOpenN
   const headerInfo = getHeaderContent(activeTab, currentUser.role);
 
   return (
-    <header className="px-4 sm:px-6 pt-2 pb-1 transition-all z-20">
+    <header className="px-4 sm:px-6 pt-3 pb-2 transition-all z-20">
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between gap-3">
           {/* Left: Dynamic Page Title & Subtitle based on Active Tab and Role */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3 min-w-0">
             {/* Mobile / Hybrid App Icon displayed on smaller screens where sidebar is hidden */}
             <div className="lg:hidden shrink-0">
-              <TrainTrackLogo variant="app-icon" size={32} />
+              <TrainTrackLogo variant="app-icon" size={34} />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight transition-all">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight truncate">
                   {headerInfo.title}
                 </h1>
                 {headerInfo.badge && (
-                  <span className="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 transition-all">
+                  <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F4EE] text-[#145C4E] border border-[#C6E6D6] shrink-0">
                     {headerInfo.badge}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-400 font-medium transition-all">
+              <p className="text-xs sm:text-[13px] text-slate-500 font-medium truncate mt-0.5">
                 {headerInfo.subtitle}
               </p>
             </div>
           </div>
 
           {/* Right: Notification Bell & User Avatar */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Notification Bell with green indicator */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Notification Bell */}
             <button
               onClick={onOpenNotif}
-              className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200/80 hover:border-slate-300 text-slate-500 hover:text-slate-800 flex items-center justify-center transition shadow-2xs"
+              className="relative w-10 h-10 rounded-xl bg-white border border-[#E4E7E3] hover:border-[#19705F]/40 hover:bg-[#F8F9F7] active:scale-95 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-all shadow-sm"
               title="การแจ้งเตือน"
+              aria-label={unreadCount > 0 ? `การแจ้งเตือน ${unreadCount} รายการใหม่` : 'การแจ้งเตือน'}
             >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 ? (
-                <span className="absolute 1.5 top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 border border-white" />
-              ) : (
-                <span className="absolute 1.5 top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <Bell className="w-[18px] h-[18px]" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#19705F] text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#F4F5F3] tabular-nums">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
               )}
             </button>
 
             {/* User Avatar with status dot */}
             <button
               onClick={onOpenProfile}
-              className="flex items-center gap-2 p-1 pr-2 rounded-xl bg-white border border-slate-200/80 hover:border-emerald-300 transition shadow-2xs group cursor-pointer"
+              className="flex items-center gap-2.5 h-10 pl-1.5 pr-2.5 rounded-xl bg-white border border-[#E4E7E3] hover:border-[#19705F]/40 hover:bg-[#F8F9F7] active:scale-[0.98] transition-all shadow-sm group cursor-pointer"
               title="คลิกเพื่อดูโปรไฟล์"
             >
               <div className="relative">
-                <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white font-bold text-xs shadow-2xs group-hover:scale-105 transition-transform">
+                <div className="w-7 h-7 rounded-lg bg-[#19705F] flex items-center justify-center text-white font-bold text-xs transition-colors group-hover:bg-[#145C4E]">
                   {currentUser.full_name ? currentUser.full_name.charAt(0) : 'U'}
                 </div>
-                <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 border border-white" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#2BA185] border-2 border-white" />
               </div>
               <div className="hidden md:block text-left">
-                <p className="text-[11px] font-bold text-slate-900 group-hover:text-emerald-900 leading-tight">
+                <p className="text-xs font-bold text-slate-900 group-hover:text-[#145C4E] leading-tight">
                   {currentUser.full_name.split(' ')[0]}
                 </p>
-                <p className="text-[9px] text-slate-400 group-hover:text-emerald-700 leading-tight">
+                <p className="text-[10px] text-slate-500 leading-tight mt-0.5">
                   {ROLE_LABELS[currentUser.role]?.split(' ')[0]}
                 </p>
               </div>

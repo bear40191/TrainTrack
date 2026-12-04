@@ -175,23 +175,23 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 shrink-0">
             
             {/* Card 2: Donut Chart (Status) with SVG Stroke Drawing Animation */}
-            <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-2xs flex flex-col justify-between animate-fade-in-up [animation-delay:60ms] hover:shadow-md transition-shadow duration-300">
+            <div className="tt-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between animate-fade-in-up [animation-delay:40ms]">
               <div className="flex items-center justify-between mb-1">
                 <h4 className="text-sm font-extrabold text-slate-900">
-                  สัดส่วนสถานะงาน (Status)
+                  สัดส่วนสถานะงาน
                 </h4>
-                <span className="text-xs text-slate-400 font-semibold">{totalLogs} รายการ</span>
+                <span className="text-xs text-slate-500 font-semibold tabular-nums">{totalLogs} รายการ</span>
               </div>
 
               {/* Donut Graphic */}
-              <div className="flex items-center justify-center py-2 relative group cursor-default">
-                <svg className="w-24 h-24 sm:w-28 sm:h-28 -rotate-90 group-hover:scale-105 transition-transform duration-300" viewBox="0 0 100 100">
+              <div className="flex items-center justify-center py-2 relative cursor-default">
+                <svg className="w-24 h-24 sm:w-28 sm:h-28 -rotate-90" viewBox="0 0 100 100">
                   <circle
                     cx="50"
                     cy="50"
                     r="38"
                     fill="transparent"
-                    stroke="#EFEFEF"
+                    stroke="#EEF0ED"
                     strokeWidth="11"
                   />
                   <circle
@@ -219,43 +219,43 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
                   />
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-xl sm:text-2xl font-black text-[#19705F] leading-none">
+                  <span className="text-xl sm:text-2xl font-black text-[#19705F] leading-none tabular-nums">
                     {approvalRate}%
                   </span>
-                  <span className="text-[10px] sm:text-xs text-slate-400 font-semibold mt-1">อนุมัติ</span>
+                  <span className="text-[11px] text-slate-500 font-semibold mt-1">อนุมัติแล้ว</span>
                 </div>
               </div>
 
               {/* Donut Legend */}
-              <div className="flex items-center justify-around gap-1.5 pt-2 border-t border-slate-100 text-xs">
-                <span className="flex items-center gap-1.5 text-slate-700 font-semibold hover:text-[#2BA185] transition-colors cursor-default">
+              <div className="flex items-center justify-around gap-1.5 pt-2.5 border-t border-slate-100 text-xs tabular-nums">
+                <span className="flex items-center gap-1.5 text-slate-700 font-semibold">
                   <span className="w-2 h-2 rounded-full bg-[#2BA185]" />
                   ผ่าน {approvalRate}%
                 </span>
-                <span className="flex items-center gap-1.5 text-slate-700 font-semibold hover:text-[#6FD098] transition-colors cursor-default">
+                <span className="flex items-center gap-1.5 text-slate-700 font-semibold">
                   <span className="w-2 h-2 rounded-full bg-[#6FD098]" />
                   รอ {pendingRate}%
                 </span>
-                <span className="flex items-center gap-1.5 text-slate-700 font-semibold hover:text-rose-500 transition-colors cursor-default">
+                <span className="flex items-center gap-1.5 text-slate-700 font-semibold">
                   <span className="w-2 h-2 rounded-full bg-rose-400" />
                   แก้ {revisionRate}%
                 </span>
               </div>
             </div>
 
-            {/* Card 3: Last Activity with Interactive Avatars & List Hover */}
-            <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-2xs flex flex-col animate-fade-in-up [animation-delay:190ms] hover:shadow-md transition-shadow duration-300">
+            {/* Card 3: Last Activity */}
+            <div className="tt-card rounded-2xl p-4 sm:p-5 flex flex-col animate-fade-in-up [animation-delay:80ms]">
               {/* Header */}
-              <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                <h4 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+              <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-100">
+                <h4 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-[#2BA185]" />
-                  <span>กิจกรรมล่าสุด (Last Activity)</span>
+                  <span>กิจกรรมล่าสุด</span>
                 </h4>
                 <div className="flex -space-x-1 overflow-hidden p-0.5">
                   {mentors.slice(0, 3).map((m, i) => (
                     <div
                       key={i}
-                      className="w-5 h-5 rounded-full bg-emerald-100 border-2 border-white text-emerald-800 text-[10px] font-bold flex items-center justify-center hover:scale-125 hover:z-20 transition-transform duration-200 cursor-pointer shadow-xs"
+                      className="w-6 h-6 rounded-full bg-[#E6F4EE] border-2 border-white text-[#145C4E] text-[10px] font-bold flex items-center justify-center shadow-sm"
                       title={m.full_name}
                     >
                       {m.full_name.charAt(0)}
@@ -264,45 +264,45 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
                 </div>
               </div>
 
-              {/* Activity rows - เริ่มต้นทันทีใต้หัวข้อ เรียงจากบนลงล่างตามที่ต้องการ */}
+              {/* Activity rows */}
               <div className="space-y-2 flex-1">
                 {recentTraineeActivities.slice(0, 2).map((log, i) => (
                   <div
                     key={log.id || i}
                     onClick={() => onSelectLog(log)}
-                    className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50/70 hover:bg-[#EFEFEF] hover:translate-x-1 transition-all duration-150 cursor-pointer group border border-slate-100/80"
+                    className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-[#F8F9F7] hover:bg-[#EEF4F1] border border-transparent hover:border-[#C6E6D6] transition-all duration-150 cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-7 h-7 rounded-xl bg-white border border-slate-200/80 text-slate-700 flex items-center justify-center shrink-0 font-bold text-xs group-hover:bg-[#19705F] group-hover:text-white transition-colors duration-150 relative shadow-2xs">
+                      <div className="w-8 h-8 rounded-lg bg-white border border-[#E4E7E3] text-slate-700 flex items-center justify-center shrink-0 font-bold text-xs group-hover:bg-[#19705F] group-hover:text-white group-hover:border-[#19705F] transition-colors duration-150 relative shadow-sm">
                         {log.trainee?.full_name?.charAt(0) || 'U'}
                         {i === 0 && (
-                          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#6FD098] border border-white" title="กิจกรรมล่าสุด" />
+                          <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#2BA185] border-2 border-white" title="กิจกรรมล่าสุด" />
                         )}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <p className="text-xs sm:text-sm font-bold text-slate-800 truncate group-hover:text-[#19705F] transition-colors duration-150">
+                          <p className="text-xs sm:text-sm font-bold text-slate-800 truncate group-hover:text-[#145C4E] transition-colors duration-150">
                             {log.title}
                           </p>
                           {i === 0 && (
-                            <span className="px-1.5 py-0.2 rounded text-[9px] font-black bg-emerald-100 text-emerald-800 shrink-0">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[#E6F4EE] text-[#145C4E] shrink-0">
                               ล่าสุด
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                        <p className="text-[11px] text-slate-500 truncate mt-0.5 tabular-nums">
                           {formatToDMY(log.work_date)} • {log.assigned_mentor?.full_name?.split(' ')[0] || 'พี่เลี้ยง'}
                         </p>
                       </div>
                     </div>
 
                     <span
-                      className={`shrink-0 px-2.5 py-0.5 rounded-full text-xs font-bold border transition-transform duration-150 group-hover:scale-105 ${
+                      className={`shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                         log.status === 'approved'
                           ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           : log.status === 'revision_required'
                           ? 'bg-rose-50 text-rose-700 border-rose-200'
-                          : 'bg-amber-50 text-amber-700 border-amber-200'
+                          : 'bg-amber-50 text-amber-800 border-amber-200'
                       }`}
                     >
                       {log.status === 'approved' ? 'อนุมัติ' : log.status === 'revision_required' ? 'แก้ไข' : 'รอตรวจ'}
@@ -312,56 +312,56 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
               </div>
 
               {/* Footer */}
-              <div className="mt-auto pt-2 text-right">
+              <div className="mt-auto pt-2.5 text-right">
                 <button
                   onClick={() => onNavigateTab && onNavigateTab(isPersonalView ? 'my-logs' : 'reviews')}
-                  className="text-xs font-bold text-emerald-600 hover:text-emerald-700 inline-flex items-center gap-1 group/btn transition-colors"
+                  className="text-xs font-bold text-[#19705F] hover:text-[#145C4E] inline-flex items-center gap-1 group/btn transition-colors"
                 >
                   <span>ดูกิจกรรมทั้งหมด</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform duration-150" />
+                  <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform duration-150" />
                 </button>
               </div>
             </div>
 
           </div>
 
-          {/* Card 4: ขยายรายงานล่าสุด (Work Logs Table) ขึ้น พร้อมระบบฟิลเตอร์ครบวงจร! */}
-          <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 shadow-2xs flex-1 flex flex-col min-h-0 overflow-hidden animate-fade-in-up [animation-delay:250ms]">
+          {/* Card 4: รายการงานล่าสุด */}
+          <div className="tt-card rounded-2xl p-4 sm:p-5 flex-1 flex flex-col min-h-0 overflow-hidden animate-fade-in-up [animation-delay:120ms]">
             {/* Header + Filter Bar */}
-            {/* Header with Search and Match Count */}
-            <div className="space-y-2.5 mb-2 pb-2.5 border-b border-slate-100 shrink-0">
+            <div className="space-y-2.5 mb-2.5 pb-3 border-b border-slate-100 shrink-0">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h4 className="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight flex items-center gap-2 flex-wrap">
-                    <span>รายการงานล่าสุด (Work Logs Table)</span>
+                    <span>รายการบันทึกงานล่าสุด</span>
                     <span
-                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full border transition-colors ${
+                      className={`text-xs font-bold px-2.5 py-0.5 rounded-full border tabular-nums transition-colors ${
                         isAnyFilterActive
-                          ? 'bg-emerald-100 text-emerald-900 border-emerald-300 font-extrabold shadow-2xs'
-                          : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          ? 'bg-[#E6F4EE] text-[#145C4E] border-[#9CD5BA]'
+                          : 'bg-[#F8F9F7] text-slate-600 border-[#E4E7E3]'
                       }`}
                     >
-                      ตรงกับตัวกรอง {filteredLogs.length} จาก {workLogs.length} รายการ
+                      {filteredLogs.length} จาก {workLogs.length} รายการ
                     </span>
                   </h4>
                 </div>
 
                 {/* Search Bar Input */}
-                <div className="relative w-full sm:w-60">
+                <div className="relative w-full sm:w-64">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="ค้นหาชื่องาน, รายละเอียด..."
-                    className="w-full pl-8 pr-6 py-1.5 bg-[#EFEFEF] border border-slate-200 hover:border-slate-300 focus:border-[#2BA185] rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-1 focus:ring-[#6FD098] transition"
+                    className="w-full pl-9 pr-7 py-2 bg-[#F8F9F7] border border-[#E4E7E3] hover:border-slate-300 focus:border-[#19705F] focus:bg-white rounded-xl text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#19705F]/15 transition"
                   />
-                  <Search className="w-4 h-4 text-slate-400 absolute left-2.5 top-2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-2 top-2 text-slate-400 hover:text-slate-600"
+                      className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700"
+                      aria-label="ล้างคำค้นหา"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                     </button>
                   )}
                 </div>
@@ -373,10 +373,10 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
                 <div className="flex items-center gap-1.5 overflow-x-auto text-xs font-bold scrollbar-none">
                   <button
                     onClick={() => setStatusFilter('all')}
-                    className={`px-3 py-1.5 rounded-lg transition ${
+                    className={`px-3 py-1.5 rounded-lg transition-all active:scale-95 ${
                       statusFilter === 'all'
-                        ? 'bg-[#19705F] text-white shadow-2xs'
-                        : 'bg-[#EFEFEF] text-slate-700 hover:bg-slate-200 border border-slate-200/80'
+                        ? 'bg-[#19705F] text-white shadow-sm'
+                        : 'bg-[#F8F9F7] text-slate-600 hover:bg-slate-100 border border-[#E4E7E3]'
                     }`}
                   >
                     ทั้งหมด
@@ -384,37 +384,37 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
 
                   <button
                     onClick={() => setStatusFilter('approved')}
-                    className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg transition-all active:scale-95 flex items-center gap-1.5 ${
                       statusFilter === 'approved'
-                        ? 'bg-[#2BA185] text-white shadow-2xs'
-                        : 'bg-[#EFEFEF] text-slate-700 hover:bg-slate-200 border border-slate-200/80'
+                        ? 'bg-[#2BA185] text-white shadow-sm'
+                        : 'bg-[#F8F9F7] text-slate-600 hover:bg-slate-100 border border-[#E4E7E3]'
                     }`}
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#6FD098]" />
+                    <CheckCircle2 className={`w-3.5 h-3.5 ${statusFilter === 'approved' ? 'text-white' : 'text-[#2BA185]'}`} />
                     อนุมัติแล้ว
                   </button>
 
                   <button
                     onClick={() => setStatusFilter('pending')}
-                    className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg transition-all active:scale-95 flex items-center gap-1.5 ${
                       statusFilter === 'pending'
-                        ? 'bg-[#6FD098] text-[#0E3E35] font-black shadow-2xs'
-                        : 'bg-[#EFEFEF] text-slate-700 hover:bg-slate-200 border border-slate-200/80'
+                        ? 'bg-[#6FD098] text-[#0E3E35] font-extrabold shadow-sm'
+                        : 'bg-[#F8F9F7] text-slate-600 hover:bg-slate-100 border border-[#E4E7E3]'
                     }`}
                   >
-                    <Clock className="w-3.5 h-3.5 text-[#19705F]" />
+                    <Clock className={`w-3.5 h-3.5 ${statusFilter === 'pending' ? 'text-[#0E3E35]' : 'text-amber-600'}`} />
                     รอตรวจ
                   </button>
 
                   <button
                     onClick={() => setStatusFilter('revision_required')}
-                    className={`px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-lg transition-all active:scale-95 flex items-center gap-1.5 ${
                       statusFilter === 'revision_required'
-                        ? 'bg-rose-600 text-white shadow-2xs'
-                        : 'bg-[#EFEFEF] text-slate-700 hover:bg-slate-200 border border-slate-200/80'
+                        ? 'bg-rose-600 text-white shadow-sm'
+                        : 'bg-[#F8F9F7] text-slate-600 hover:bg-slate-100 border border-[#E4E7E3]'
                     }`}
                   >
-                    <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
+                    <AlertTriangle className={`w-3.5 h-3.5 ${statusFilter === 'revision_required' ? 'text-white' : 'text-rose-500'}`} />
                     ต้องแก้ไข
                   </button>
                 </div>
@@ -424,11 +424,11 @@ export const DashboardView: React.FC<Props> = ({ onOpenCreate, onSelectLog, onNa
                   {/* Date Filter Input (รูปแบบ วัน/เดือน/ปี) */}
                   <div className="relative inline-flex items-center">
                     <label
-                      className="flex items-center gap-1.5 bg-[#EFEFEF] hover:bg-slate-200 border border-slate-200 hover:border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-700 cursor-pointer text-xs transition shadow-2xs"
+                      className="flex items-center gap-1.5 bg-[#F8F9F7] hover:bg-slate-100 border border-[#E4E7E3] hover:border-slate-300 rounded-lg px-2.5 py-1.5 font-semibold text-slate-700 cursor-pointer text-xs transition"
                       title="คลิกเพื่อเลือกกรองตามวันที่ทำงาน (วัน/เดือน/ปี)"
                     >
                       <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                      <span>{dateFilter ? formatToDMY(dateFilter) : 'เลือกวันที่ (วัน/เดือน/ปี)'}</span>
+                      <span className="tabular-nums">{dateFilter ? formatToDMY(dateFilter) : 'เลือกวันที่'}</span>
                       <input
                         type="date"
                         value={dateFilter}

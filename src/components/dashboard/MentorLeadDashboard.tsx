@@ -113,31 +113,27 @@ export const MentorLeadDashboard: React.FC<Props> = ({ onSelectLog, onNavigateTa
       {/* =========================================================================
           หัวข้อที่ 1: WELCOME HERO & QUICK METRICS BAR (การ์ดต้อนรับและสถิติด่วน)
           ========================================================================= */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs relative overflow-hidden animate-fade-in-up [animation-delay:50ms] hover:shadow-md transition-all duration-300">
-        {/* Subtle decorative glowing background blur */}
-        <div className="absolute -top-12 -right-12 w-48 h-48 bg-gradient-to-br from-[#6FD098]/15 via-[#2BA185]/10 to-transparent rounded-full blur-2xl pointer-events-none" />
-
+      <div className="tt-card rounded-2xl p-4 sm:p-5 relative overflow-hidden animate-fade-in-up">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
           {/* Left: Role Info & Greeting */}
           <div className="flex items-center gap-3.5">
-            <div className="relative group">
-              <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-[#19705F] to-[#2BA185] flex items-center justify-center text-white shadow-md shadow-[#19705F]/20 group-hover:scale-105 group-hover:rotate-3 transition-transform duration-300">
-                {isMentor ? <UserCheck className="w-6 h-6 stroke-[2.2]" /> : <ShieldCheck className="w-6 h-6 stroke-[2.2]" />}
+            <div className="relative">
+              <div className="w-12 h-12 rounded-2xl bg-[#19705F] flex items-center justify-center text-white shadow-sm">
+                {isMentor ? <UserCheck className="w-6 h-6 stroke-[2]" /> : <ShieldCheck className="w-6 h-6 stroke-[2]" />}
               </div>
-              <span className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#6FD098] border-2 border-white shadow-xs" />
+              <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#6FD098] border-2 border-white" />
             </div>
 
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
                   สวัสดี, {currentUser.full_name?.split(' ')[0] || (isMentor ? 'พี่เลี้ยง' : 'หัวหน้า')}
                 </h2>
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-extrabold bg-[#E2F4EB] text-[#19705F] border border-[#C2EAD6] animate-pulse-glow">
-                  <Sparkles className="w-3 h-3 text-[#2BA185]" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#E6F4EE] text-[#145C4E] border border-[#C6E6D6]">
                   {isMentor ? 'พี่เลี้ยงประจำทีม' : 'หัวหน้าพี่เลี้ยง (Lead)'}
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-slate-600 font-medium mt-0.5">
+              <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
                 {isMentor
                   ? 'ตรวจสอบและให้คำแนะนำบันทึกการปฏิบัติงานของนักศึกษาฝึกงาน'
                   : 'ศูนย์พิจารณาและอนุมัติขั้นสุดท้ายสำหรับผลการฝึกงาน'}
@@ -149,81 +145,78 @@ export const MentorLeadDashboard: React.FC<Props> = ({ onSelectLog, onNavigateTa
           <div className="flex items-center gap-2 self-start md:self-center shrink-0">
             <button
               onClick={() => onNavigateTab && onNavigateTab('reviews')}
-              className="px-4.5 py-2.5 rounded-xl bg-[#19705F] hover:bg-[#145C4E] active:scale-95 text-white font-bold text-sm shadow-md shadow-[#19705F]/25 hover:shadow-lg hover:shadow-[#19705F]/35 hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2 group cursor-pointer"
+              className="min-h-[42px] px-5 py-2.5 rounded-xl bg-[#19705F] hover:bg-[#145C4E] active:scale-[0.98] text-white font-bold text-sm shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-150 flex items-center gap-2 group cursor-pointer"
             >
               <span>เปิดศูนย์ตรวจงาน</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-150" />
             </button>
           </div>
         </div>
 
-        {/* 3 Quick Metric Badges with Staggered Entrance */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100/90">
+        {/* 3 Quick Metric Badges */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100">
           
           {/* Stat 1: รอตรวจทันที (Pending Action) */}
           <div
             onClick={() => onNavigateTab && onNavigateTab('reviews')}
-            className={`p-3.5 rounded-2xl border transition-all duration-300 cursor-pointer group hover:-translate-y-1 ${
+            className={`p-4 rounded-xl border transition-all duration-150 cursor-pointer group hover:-translate-y-0.5 ${
               pendingQueue.length > 0
-                ? 'bg-gradient-to-r from-[#19705F] to-[#145C4E] text-white border-[#125447] shadow-sm hover:shadow-md'
-                : 'bg-[#EFEFEF]/80 text-slate-700 border-slate-200 hover:bg-slate-200/80'
+                ? 'bg-[#19705F] text-white border-[#145C4E] shadow-sm hover:bg-[#145C4E]'
+                : 'bg-[#F8F9F7] text-slate-700 border-[#E4E7E3] hover:bg-slate-100'
             }`}
           >
             <div className="flex items-center justify-between mb-1.5">
-              <span className={`text-xs sm:text-sm font-bold ${pendingQueue.length > 0 ? 'text-[#C2EAD6]' : 'text-slate-500'}`}>
+              <span className={`text-xs sm:text-sm font-bold ${pendingQueue.length > 0 ? 'text-[#C6E6D6]' : 'text-slate-600'}`}>
                 {isMentor ? 'งานที่รอพี่เลี้ยงตรวจ' : 'งานที่รอยืนยันอนุมัติ'}
               </span>
               {pendingQueue.length > 0 ? (
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#6FD098] opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#6FD098]" />
-                </span>
+                <span className="inline-flex rounded-full h-2.5 w-2.5 bg-[#6FD098]" />
               ) : (
                 <CheckCircle2 className="w-4 h-4 text-[#2BA185]" />
               )}
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl sm:text-4xl font-black tracking-tight">
+              <span className="text-3xl sm:text-4xl font-black tracking-tight tabular-nums">
                 {pendingQueue.length}
               </span>
-              <span className={`text-xs font-semibold ${pendingQueue.length > 0 ? 'text-white/80' : 'text-slate-500'}`}>
-                {pendingQueue.length > 0 ? 'รายการที่ต้องจัดการด่วน' : 'ไม่มีงานค้างตรวจ 🎉'}
+              <span className={`text-xs font-semibold ${pendingQueue.length > 0 ? 'text-white/85' : 'text-slate-500'}`}>
+                {pendingQueue.length > 0 ? 'รายการที่รอจัดการ' : 'ไม่มีงานค้างตรวจ'}
               </span>
             </div>
           </div>
 
           {/* Stat 2: อนุมัติสำเร็จแล้ว (Approved) */}
-          <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-[#2BA185]/60 hover:shadow-xs transition-all duration-300 hover:-translate-y-0.5 group">
+          <div className="p-4 rounded-xl bg-white border border-[#E4E7E3] hover:border-[#2BA185]/50 hover:shadow-sm transition-all duration-150">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs sm:text-sm font-bold text-slate-500">
+              <span className="text-xs sm:text-sm font-bold text-slate-600">
                 อนุมัติสำเร็จแล้ว
               </span>
-              <Award className="w-4 h-4 text-[#2BA185] group-hover:scale-110 transition-transform duration-200" />
+              <Award className="w-4 h-4 text-[#2BA185]" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              <span className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight tabular-nums">
                 {approvedCount}
               </span>
-              <span className="text-xs font-bold text-[#2BA185] bg-[#E2F4EB] px-2.5 py-0.5 rounded-full border border-[#C2EAD6]">
+              <span className="text-xs font-bold text-[#145C4E] bg-[#E6F4EE] px-2.5 py-0.5 rounded-full border border-[#C6E6D6]">
                 ผ่านเกณฑ์
               </span>
             </div>
           </div>
 
           {/* Stat 3: ส่งกลับแก้ไข (Revision Required) */}
-          <div className="p-3.5 rounded-2xl bg-white border border-slate-200/80 hover:border-amber-300 hover:shadow-xs transition-all duration-300 hover:-translate-y-0.5 group">
+          <div className="p-4 rounded-xl bg-white border border-[#E4E7E3] hover:border-amber-300 hover:shadow-sm transition-all duration-150">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-xs sm:text-sm font-bold text-slate-500">
+              <span className="text-xs sm:text-sm font-bold text-slate-600">
                 ส่งกลับแก้ไข
               </span>
-              <AlertCircle className="w-4 h-4 text-amber-500 group-hover:rotate-12 transition-transform duration-200" />
+              <AlertCircle className="w-4 h-4 text-amber-500" />
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
+              <span className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight tabular-nums">
                 {revisionCount}
               </span>
               <span className="text-xs font-medium text-slate-500">
-                รายการที่แจ้งน้องปรับปรุง
+                รายการที่แจ้งปรับปรุง
               </span>
             </div>
           </div>
@@ -239,13 +232,13 @@ export const MentorLeadDashboard: React.FC<Props> = ({ onSelectLog, onNavigateTa
         {/* =========================================================================
             หัวข้อที่ 2: คิวงานรอการตรวจสอบ (PENDING REVIEW QUEUE - 8 COLS)
             ========================================================================= */}
-        <div className="lg:col-span-8 bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs flex flex-col justify-between min-h-0 overflow-hidden animate-fade-in-up [animation-delay:140ms] hover:shadow-md transition-shadow duration-300">
+        <div className="lg:col-span-8 tt-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-h-0 overflow-hidden animate-fade-in-up [animation-delay:60ms]">
           
           {/* Header of Queue */}
           <div className="flex items-center justify-between pb-3 mb-2.5 border-b border-slate-100 shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#E2F4EB] text-[#19705F] flex items-center justify-center font-bold">
-                <Clock className="w-4.5 h-4.5 text-[#2BA185]" />
+              <div className="w-8 h-8 rounded-lg bg-[#E6F4EE] text-[#19705F] flex items-center justify-center font-bold">
+                <Clock className="w-4 h-4 text-[#19705F]" />
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
