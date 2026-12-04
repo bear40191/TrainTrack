@@ -3,9 +3,6 @@ import { Profile, Role, WorkLog, AppNotification, ApprovalAction, Comment as App
 import { DEFAULT_CATEGORIES } from '@/lib/constants';
 import { verifyPassword, hashPassword, validatePasswordPolicy } from '@/lib/password';
 import { getSessionExpiryMs } from '@/lib/session-window';
-import {
-  notifyMentorPendingReview,
-} from '@/services/emailNotification';
 import { sendWebPushToUser } from '@/services/pushNotification';
 import {
   fetchWorkLogsFromDb,
@@ -880,10 +877,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           }
         : null;
 
-    // ส่ง email แจ้งพี่เลี้ยง (fire-and-forget — ไม่ block UI)
-    if (logData.status === 'pending_mentor') {
-      notifyMentorPendingReview(assignedMentor, user, newLog.title);
-    }
+    // อีเมลแจ้งเตือนงานรออนุมัติเปลี่ยนไปส่งเป็นสรุปรายวันผ่าน /api/cron/daily-summary แทน
     set((state) => ({
       workLogs: [newLog, ...state.workLogs],
       notifications: newNotif ? [newNotif, ...state.notifications] : state.notifications,
@@ -931,10 +925,6 @@ export const useAppStore = create<AppState>((set, get) => ({
       if (!target) return state;
 
       const mentorToNotify = target.assigned_mentor_id || 'user-mentor-1';
-      // email call in submitWorkLog
-      if (target.assigned_mentor) {
-        notifyMentorPendingReview(target.assigned_mentor, user, target.title);
-      }
 
       const newAction: ApprovalAction = {
         id: 'action-' + Date.now(),
