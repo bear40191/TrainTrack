@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Clock,
   AlertCircle,
-  Sparkles,
   ArrowRight,
   FileText,
   UserCheck,
