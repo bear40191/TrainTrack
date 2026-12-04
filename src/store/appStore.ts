@@ -23,6 +23,7 @@ import {
   fetchNotificationsFromDb,
   dbCreateNotification,
   dbMarkNotificationAsRead,
+  dbMarkAllNotificationsAsRead,
 } from '@/services/db';
 
 const persistNotifications = (notifs: AppNotification[]) => {
@@ -312,6 +313,7 @@ interface AppState {
   leadReject: (id: string, note: string) => void;
   addComment: (logId: string, content: string) => void;
   markNotificationAsRead: (id: string) => void;
+  markAllNotificationsAsRead: () => void;
   // Database Sync
   isDbConnected: boolean;
   syncFromSupabase: () => Promise<void>;
@@ -991,16 +993,18 @@ export const useAppStore = create<AppState>((set, get) => ({
       };
       createdAction = action;
 
-      const notifyLead: AppNotification = {
-        id: 'notif-lead-' + Date.now(),
-        user_id: 'user-lead-1',
+      const now = new Date().toISOString();
+      const leadIds = state.leads.length > 0 ? state.leads.map((l) => l.id) : ['user-lead-1'];
+      const leadNotifs: AppNotification[] = leadIds.map((leadId, idx) => ({
+        id: `notif-lead-${Date.now()}-${idx}`,
+        user_id: leadId,
         title: 'มีงานผ่านการตรวจจากพี่เลี้ยงแล้ว',
         body: `งาน "${target.title}" ของ ${target.trainee?.full_name || 'นักศึกษา'} รอยืนยันขั้นสุดท้าย (ตรวจโดย ${user.full_name})`,
         type: 'approval',
         reference_id: id,
         is_read: false,
-        created_at: new Date().toISOString()
-      };
+        created_at: now
+      }));
 
       const notifyTrainee: AppNotification = {
         id: 'notif-trainee-' + Date.now(),
@@ -1010,9 +1014,9 @@ export const useAppStore = create<AppState>((set, get) => ({
         type: 'approval',
         reference_id: id,
         is_read: false,
-        created_at: new Date().toISOString()
+        created_at: now
       };
-      createdNotifs.push(notifyLead, notifyTrainee);
+      createdNotifs.push(...leadNotifs, notifyTrainee);
 
       return {
         workLogs: state.workLogs.map((log) =>
@@ -1024,7 +1028,7 @@ export const useAppStore = create<AppState>((set, get) => ({
             }
             : log
         ),
-        notifications: [notifyLead, notifyTrainee, ...state.notifications]
+        notifications: [...leadNotifs, notifyTrainee, ...state.notifications]
       };
     });
     void dbUpdateWorkLog(id, { status: 'pending_lead' });
@@ -1085,6 +1089,23 @@ export const useAppStore = create<AppState>((set, get) => ({
           };
         }
         return log;
+      });
+
+      // แจ้งหัวหน้าทุกคนเมื่อพี่เลี้ยงอนุมัติกลุ่มเสร็จ
+      const leadIds = state.leads.length > 0 ? state.leads.map((l) => l.id) : ['user-lead-1'];
+      leadIds.forEach((leadId, idx) => {
+        const leadNotif: AppNotification = {
+          id: `notif-lead-all-${Date.now()}-${idx}`,
+          user_id: leadId,
+          title: 'มีงานผ่านการตรวจจากพี่เลี้ยงแล้ว',
+          body: `${user.full_name} อนุมัติงานจำนวน ${targets.length} รายการ ส่งต่อรอหัวหน้ายืนยันขั้นสุดท้าย`,
+          type: 'approval',
+          reference_id: targets[0]?.id ?? null,
+          is_read: false,
+          created_at: now,
+        };
+        newNotifications.push(leadNotif);
+        notifsToPersist.push(leadNotif);
       });
 
       return {
@@ -1262,6 +1283,23 @@ export const useAppStore = create<AppState>((set, get) => ({
         return log;
       });
 
+      // แจ้งหัวหน้าทุกคนเมื่อพี่เลี้ยงอนุมัติกลุ่มเสร็จ
+      const leadIds = state.leads.length > 0 ? state.leads.map((l) => l.id) : ['user-lead-1'];
+      leadIds.forEach((leadId, idx) => {
+        const leadNotif: AppNotification = {
+          id: `notif-lead-all-${Date.now()}-${idx}`,
+          user_id: leadId,
+          title: 'มีงานผ่านการตรวจจากพี่เลี้ยงแล้ว',
+          body: `${user.full_name} อนุมัติงานจำนวน ${targets.length} รายการ ส่งต่อรอหัวหน้ายืนยันขั้นสุดท้าย`,
+          type: 'approval',
+          reference_id: targets[0]?.id ?? null,
+          is_read: false,
+          created_at: now,
+        };
+        newNotifications.push(leadNotif);
+        notifsToPersist.push(leadNotif);
+      });
+
       return {
         workLogs: updatedWorkLogs,
         notifications: [...newNotifications, ...state.notifications],
@@ -1357,5 +1395,19 @@ export const useAppStore = create<AppState>((set, get) => ({
       )
     }));
     void dbMarkNotificationAsRead(id);
+  },
+
+  markAllNotificationsAsRead: () => {
+    const userId = get().currentUser?.id;
+    if (!userId) return;
+    const hasUnread = get().notifications.some((n) => n.user_id === userId && !n.is_read);
+    if (!hasUnread) return;
+
+    set((state) => ({
+      notifications: state.notifications.map((n) =>
+        n.user_id === userId ? { ...n, is_read: true } : n
+      ),
+    }));
+    void dbMarkAllNotificationsAsRead(userId);
   }
 }));

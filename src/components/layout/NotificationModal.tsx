@@ -12,7 +12,9 @@ interface Props {
 }
 
 export const NotificationModal: React.FC<Props> = ({ onClose, onSelectLog }) => {
-  const { notifications, markNotificationAsRead } = useAppStore();
+  const { currentUser, notifications, markNotificationAsRead } = useAppStore();
+  // แสดงเฉพาะแจ้งเตือนของบัญชีที่ล็อกอินอยู่ (เรียงล่าสุดขึ้นบน)
+  const myNotifications = notifications.filter((n) => n.user_id === currentUser.id);
   const [pushStatus, setPushStatus] = useState<string | null>(null);
   const [isSubscribing, setIsSubscribing] = useState(false);
 
@@ -60,8 +62,8 @@ export const NotificationModal: React.FC<Props> = ({ onClose, onSelectLog }) => 
         </div>
 
         <div className="p-4 overflow-y-auto space-y-2.5">
-          {notifications.length > 0 ? (
-            notifications.map((n) => (
+          {myNotifications.length > 0 ? (
+            myNotifications.map((n) => (
               <div
                 key={n.id}
                 onClick={() => {

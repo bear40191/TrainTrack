@@ -614,3 +614,27 @@ export async function dbMarkNotificationAsRead(id: string): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * อัปเดตสถานะว่าอ่านแจ้งเตือนทั้งหมดของผู้ใช้คนนี้แล้วใน Supabase
+ */
+export async function dbMarkAllNotificationsAsRead(userId: string): Promise<boolean> {
+  if (!isSupabaseConfigured() || !userId) return false;
+
+  try {
+    const { error } = await supabase
+      .from('notifications')
+      .update({ is_read: true })
+      .eq('user_id', userId)
+      .eq('is_read', false);
+
+    if (error) {
+      console.warn('[Supabase] dbMarkAllNotificationsAsRead error:', error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn('[Supabase] Exception in dbMarkAllNotificationsAsRead:', err);
+    return false;
+  }
+}

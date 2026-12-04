@@ -57,19 +57,18 @@ export const SidebarRail: React.FC<Props> = ({
   onOpenProfile,
   onLogout,
 }) => {
-  const { currentUser, workLogs } = useAppStore();
+  const { currentUser, notifications, markAllNotificationsAsRead } = useAppStore();
 
   const isTrainee = currentUser.role === 'trainee';
   const isMentor = currentUser.role === 'mentor';
   const isLead = currentUser.role === 'lead';
   const isAdmin = currentUser.role === 'admin';
 
-  const pendingReviewCount =
-    isMentor
-      ? workLogs.filter((l) => l.status === 'pending_mentor').length
-      : isLead
-      ? workLogs.filter((l) => l.status === 'pending_lead').length
-      : 0;
+  // นับจำนวนข้อความแจ้งเตือนที่ยังไม่อ่านของบัญชีที่ล็อกอินอยู่จริง
+  const unreadCount = notifications.filter(
+    (n) => n.user_id === currentUser.id && !n.is_read
+  ).length;
+  const unreadLabel = unreadCount > 9 ? '9+' : unreadCount;
 
   return (
     <aside className="hidden lg:flex flex-col items-center justify-between w-[60px] py-4 my-2.5 ml-3 bg-[#19705F] text-white rounded-[22px] shadow-[0_12px_30px_rgba(25,112,95,0.22)] shrink-0 z-40 border border-[#145C4E] h-[calc(100vh-20px)]">
@@ -119,7 +118,10 @@ export const SidebarRail: React.FC<Props> = ({
           {/* My Logs (Trainee & Admin) */}
           {(isTrainee || isAdmin) && (
             <button
-              onClick={() => onTabChange('my-logs')}
+              onClick={() => {
+                if (isTrainee) markAllNotificationsAsRead();
+                onTabChange('my-logs');
+              }}
               className={`relative group w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
                 activeTab === 'my-logs'
                   ? 'bg-[#6FD098] text-[#0E3E35] shadow-sm font-bold'
@@ -128,14 +130,22 @@ export const SidebarRail: React.FC<Props> = ({
               aria-label="My Work Logs"
             >
               <ClipboardList className="w-[18px] h-[18px]" />
-              <NavTooltip en="MY LOGS" th="งานของฉัน" />
+              {isTrainee && unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#6FD098] text-[#0E3E35] text-[10px] font-bold flex items-center justify-center border border-[#19705F] tabular-nums">
+                  {unreadLabel}
+                </span>
+              )}
+              <NavTooltip en="MY LOGS" th="งานของฉัน" badge={isTrainee ? unreadCount : undefined} />
             </button>
           )}
 
           {/* Reviews (Mentor / Lead) */}
           {(isMentor || isLead) && (
             <button
-              onClick={() => onTabChange('reviews')}
+              onClick={() => {
+                markAllNotificationsAsRead();
+                onTabChange('reviews');
+              }}
               className={`relative group w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
                 activeTab === 'reviews'
                   ? 'bg-[#6FD098] text-[#0E3E35] shadow-sm font-bold'
@@ -144,12 +154,12 @@ export const SidebarRail: React.FC<Props> = ({
               aria-label="Reviews"
             >
               <CheckSquare className="w-[18px] h-[18px]" />
-              {pendingReviewCount > 0 && (
+              {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#6FD098] text-[#0E3E35] text-[10px] font-bold flex items-center justify-center border border-[#19705F] tabular-nums">
-                  {pendingReviewCount}
+                  {unreadLabel}
                 </span>
               )}
-              <NavTooltip en="REVIEWS" th="ตรวจงาน" badge={pendingReviewCount} />
+              <NavTooltip en="REVIEWS" th="ตรวจงาน" badge={unreadCount} />
             </button>
           )}
         </nav>
@@ -159,7 +169,10 @@ export const SidebarRail: React.FC<Props> = ({
       <div className="flex flex-col items-center gap-2">
         {isAdmin && (
           <button
-            onClick={() => onTabChange('admin')}
+            onClick={() => {
+              markAllNotificationsAsRead();
+              onTabChange('admin');
+            }}
             className={`relative group w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-95 ${
               activeTab === 'admin'
                 ? 'bg-[#6FD098] text-[#0E3E35] shadow-sm font-bold'
@@ -168,7 +181,12 @@ export const SidebarRail: React.FC<Props> = ({
             aria-label="Admin Console"
           >
             <Shield className="w-[18px] h-[18px]" />
-            <NavTooltip en="ADMIN" th="ดูแลระบบ" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#6FD098] text-[#0E3E35] text-[10px] font-bold flex items-center justify-center border border-[#19705F] tabular-nums">
+                {unreadLabel}
+              </span>
+            )}
+            <NavTooltip en="ADMIN" th="ดูแลระบบ" badge={unreadCount} />
           </button>
         )}
         <button

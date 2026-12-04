@@ -12,17 +12,13 @@ interface Props {
 }
 
 export const TabBar: React.FC<Props> = ({ activeTab, onTabChange }) => {
-  const { currentUser, workLogs } = useAppStore();
+  const { currentUser, notifications, markAllNotificationsAsRead } = useAppStore();
 
-  const pendingMentorCount = workLogs.filter((l) => l.status === 'pending_mentor').length;
-  const pendingLeadCount = workLogs.filter((l) => l.status === 'pending_lead').length;
-
-  const reviewBadgeCount =
-    currentUser.role === 'mentor'
-      ? pendingMentorCount
-      : currentUser.role === 'lead'
-        ? pendingLeadCount
-        : 0;
+  // นับจำนวนข้อความแจ้งเตือนที่ยังไม่อ่านของบัญชีที่ล็อกอินอยู่จริง
+  const unreadCount = notifications.filter(
+    (n) => n.user_id === currentUser.id && !n.is_read
+  ).length;
+  const unreadLabel = unreadCount > 9 ? '9+' : unreadCount;
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E4E7E3] px-3 py-2 pb-5 safe-bottom shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
@@ -56,13 +52,23 @@ export const TabBar: React.FC<Props> = ({ activeTab, onTabChange }) => {
         {/* งานของฉัน (นักศึกษา และ Admin) */}
         {(currentUser.role === 'trainee' || currentUser.role === 'admin') && (
           <button
-            onClick={() => onTabChange('my-logs')}
+            onClick={() => {
+              if (currentUser.role === 'trainee') markAllNotificationsAsRead();
+              onTabChange('my-logs');
+            }}
             className={`flex-1 min-h-[48px] flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl transition-all duration-150 active:scale-[0.97] ${activeTab === 'my-logs'
                 ? 'bg-[#E6F4EE] text-[#145C4E] font-bold border border-[#C6E6D6]'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
               }`}
           >
-            <ClipboardList className="w-5 h-5 mb-0.5" />
+            <div className="relative">
+              <ClipboardList className="w-5 h-5 mb-0.5" />
+              {currentUser.role === 'trainee' && unreadCount > 0 && (
+                <span className="absolute -top-1 -right-2.5 min-w-[16px] h-4 px-1 bg-[#19705F] text-white text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                  {unreadLabel}
+                </span>
+              )}
+            </div>
             <span className="text-[11px] font-semibold">งานของฉัน</span>
           </button>
         )}
@@ -70,7 +76,10 @@ export const TabBar: React.FC<Props> = ({ activeTab, onTabChange }) => {
         {/* เมนูตรวจงาน (สำหรับ พี่เลี้ยง และ หัวหน้าพี่เลี้ยง) */}
         {(currentUser.role === 'mentor' || currentUser.role === 'lead') && (
           <button
-            onClick={() => onTabChange('reviews')}
+            onClick={() => {
+              markAllNotificationsAsRead();
+              onTabChange('reviews');
+            }}
             className={`flex-1 min-h-[48px] relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl transition-all duration-150 active:scale-[0.97] ${activeTab === 'reviews'
                 ? 'bg-[#E6F4EE] text-[#145C4E] font-bold border border-[#C6E6D6]'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
@@ -78,9 +87,9 @@ export const TabBar: React.FC<Props> = ({ activeTab, onTabChange }) => {
           >
             <div className="relative">
               <CheckSquare className="w-5 h-5 mb-0.5" />
-              {reviewBadgeCount > 0 && (
+              {unreadCount > 0 && (
                 <span className="absolute -top-1 -right-2.5 min-w-[16px] h-4 px-1 bg-[#19705F] text-white text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
-                  {reviewBadgeCount}
+                  {unreadLabel}
                 </span>
               )}
             </div>
@@ -93,13 +102,23 @@ export const TabBar: React.FC<Props> = ({ activeTab, onTabChange }) => {
         {/* ผู้ดูแลระบบ */}
         {currentUser.role === 'admin' && (
           <button
-            onClick={() => onTabChange('admin')}
+            onClick={() => {
+              markAllNotificationsAsRead();
+              onTabChange('admin');
+            }}
             className={`flex-1 min-h-[48px] flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl transition-all duration-150 active:scale-[0.97] ${activeTab === 'admin'
                 ? 'bg-[#E6F4EE] text-[#145C4E] font-bold border border-[#C6E6D6]'
                 : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50 border border-transparent'
               }`}
           >
-            <Shield className="w-5 h-5 mb-0.5" />
+            <div className="relative">
+              <Shield className="w-5 h-5 mb-0.5" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-2.5 min-w-[16px] h-4 px-1 bg-[#19705F] text-white text-[10px] font-bold rounded-full flex items-center justify-center tabular-nums">
+                  {unreadLabel}
+                </span>
+              )}
+            </div>
             <span className="text-[11px] font-semibold">ผู้ดูแล</span>
           </button>
         )}

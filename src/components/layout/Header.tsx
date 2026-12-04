@@ -85,8 +85,7 @@ function getHeaderContent(tab: TabKey = 'dashboard', role: string) {
 }
 
 export const Header: React.FC<HeaderProps> = ({ activeTab = 'dashboard', onOpenNotif, onOpenProfile }) => {
-  const { currentUser, notifications } = useAppStore();
-  const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const { currentUser } = useAppStore();
 
   // ดึงหัวข้อและคำอธิบายตามแท็บปัจจุบันและบทบาทของผู้ใช้งาน
   const headerInfo = getHeaderContent(activeTab, currentUser.role);
@@ -120,19 +119,14 @@ export const Header: React.FC<HeaderProps> = ({ activeTab = 'dashboard', onOpenN
 
           {/* Right: Notification Bell & User Avatar */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Notification Bell */}
+            {/* Notification Bell (ย้ายตัวเลขแจ้งเตือนไปแสดงบน Navbar แทน) */}
             <button
               onClick={onOpenNotif}
               className="relative w-10 h-10 rounded-xl bg-white border border-[#E4E7E3] hover:border-[#19705F]/40 hover:bg-[#F8F9F7] active:scale-95 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-all shadow-sm"
               title="การแจ้งเตือน"
-              aria-label={unreadCount > 0 ? `การแจ้งเตือน ${unreadCount} รายการใหม่` : 'การแจ้งเตือน'}
+              aria-label="การแจ้งเตือน"
             >
               <Bell className="w-[18px] h-[18px]" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#19705F] text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#F4F5F3] tabular-nums">
-                  {unreadCount > 9 ? '9+' : unreadCount}
-                </span>
-              )}
             </button>
 
             {/* User Avatar with status dot */}

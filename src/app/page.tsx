@@ -20,7 +20,15 @@ import { LoginPage } from '@/components/auth/LoginPage';
 import { ForceChangePasswordModal } from '@/components/auth/ForceChangePasswordModal';
 
 export default function HomePage() {
-  const { currentUser, workLogs, isAuthenticated, logout, restoreSession, syncFromSupabase } = useAppStore();
+  const {
+    currentUser,
+    workLogs,
+    isAuthenticated,
+    logout,
+    restoreSession,
+    syncFromSupabase,
+    markAllNotificationsAsRead,
+  } = useAppStore();
   const [activeTab, setActiveTab] = useState<TabKey>('dashboard');
   const [selectedLog, setSelectedLog] = useState<WorkLog | null>(null);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
@@ -156,7 +164,10 @@ export default function HomePage() {
         {/* Top Header */}
         <Header
           activeTab={activeTab}
-          onOpenNotif={() => setIsNotifOpen(true)}
+          onOpenNotif={() => {
+            markAllNotificationsAsRead();
+            setIsNotifOpen(true);
+          }}
           onOpenProfile={() => setIsProfileOpen(true)}
         />
 
